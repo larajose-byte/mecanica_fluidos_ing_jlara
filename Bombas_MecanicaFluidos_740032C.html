@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bombas en Mecánica de Fluidos · 740032C · Universidad del Valle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════════════════ */
+:root {
+  --navy:    #0B1F36;
+  --navy-m:  #132D4A;
+  --navy-l:  #1A3A5C;
+  --teal:    #00BFA5;
+  --teal-d:  #00897B;
+  --teal-l:  #E0F5F2;
+  --amber:   #FFB300;
+  --amber-l: #FFF8E1;
+  --red:     #E53935;
+  --red-l:   #FFEBEE;
+  --green:   #2E7D32;
+  --green-l: #E8F5E9;
+  --slate:   #37474F;
+  --gray:    #607D8B;
+  --gray-l:  #ECEFF1;
+  --gray-ll: #F7F9FB;
+  --white:   #FFFFFF;
+  --border:  #CFD8DC;
+  --font-body: 'IBM Plex Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-display: 'Playfair Display', serif;
+  --radius: 8px;
+  --radius-lg: 14px;
+  --shadow: 0 2px 16px rgba(11,31,54,.10);
+  --shadow-lg: 0 8px 40px rgba(11,31,54,.18);
+  --transition: .22s cubic-bezier(.4,0,.2,1);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: var(--font-body);
+  color: var(--slate);
+  background: var(--white);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+h1,h2,h3,h4 { line-height: 1.25; font-weight: 700; color: var(--navy); }
+h2 { font-family: var(--font-display); font-size: clamp(1.6rem,3vw,2.2rem); margin-bottom: 1rem; }
+h3 { font-size: 1.15rem; margin-bottom: .6rem; }
+p  { margin-bottom: .9rem; }
+a  { color: var(--teal-d); text-decoration: none; }
+a:hover { text-decoration: underline; }
+ul,ol { padding-left: 1.4rem; margin-bottom: .9rem; }
+li { margin-bottom: .3rem; }
+strong { color: var(--navy); }
+code {
+  font-family: var(--font-mono);
+  background: var(--gray-l);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: .88em;
+  color: var(--navy-m);
+}
+
+.container { max-width: 1140px; margin: 0 auto; padding: 0 2rem; }
+.section-header { text-align: center; margin-bottom: 3rem; }
+.section-header p { font-size: 1.05rem; color: var(--gray); max-width: 680px; margin: .6rem auto 0; }
+section { padding: 5rem 0; }
+section:nth-child(even) { background: var(--gray-ll); }
+
+/* ═══════════════════════════════════════════════════════════
+   STICKY NAVBAR
+═══════════════════════════════════════════════════════════ */
+#navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(11,31,54,.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(0,191,165,.25);
+  transition: var(--transition);
+}
+.nav-inner {
+  max-width: 1140px; margin: 0 auto;
+  padding: 0 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 58px;
+}
+.nav-brand {
+  display: flex; align-items: center; gap: .7rem;
+  color: var(--white); font-weight: 600; font-size: .92rem;
+}
+.nav-brand span { color: var(--teal); }
+.nav-logo {
+  width: 32px; height: 32px;
+  background: var(--teal);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .8rem; color: var(--navy);
+}
+.nav-links {
+  display: flex; align-items: center; gap: .2rem; list-style: none;
+  padding: 0; margin: 0;
+}
+.nav-links a {
+  color: rgba(255,255,255,.78);
+  font-size: .78rem; font-weight: 500;
+  padding: .35rem .6rem; border-radius: 5px;
+  transition: var(--transition);
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.nav-links a:hover, .nav-links a.active {
+  color: var(--teal); background: rgba(0,191,165,.12);
+  text-decoration: none;
+}
+@media (max-width: 900px) { .nav-links { display: none; } }
+
+/* ═══════════════════════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════════════════════ */
+#hero {
+  min-height: 100vh;
+  background: var(--navy);
+  display: flex; align-items: center;
+  position: relative; overflow: hidden;
+  padding-top: 58px;
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,191,165,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,191,165,.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 100%);
+}
+.hero-glow {
+  position: absolute; top: -20%; right: -10%;
+  width: 640px; height: 640px;
+  background: radial-gradient(circle, rgba(0,191,165,.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-glow2 {
+  position: absolute; bottom: -10%; left: -5%;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(255,179,0,.10) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-content {
+  position: relative; z-index: 2;
+  max-width: 1140px; margin: 0 auto; padding: 0 2rem;
+  display: grid; grid-template-columns: 1fr 420px; gap: 4rem; align-items: center;
+}
+@media(max-width:860px){ .hero-content{ grid-template-columns:1fr; } .hero-visual{display:none;} }
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: rgba(0,191,165,.15); border: 1px solid rgba(0,191,165,.35);
+  color: var(--teal); font-size: .78rem; font-weight: 600;
+  padding: .35rem .85rem; border-radius: 40px; margin-bottom: 1.5rem;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+.hero-badge::before { content: '⬤'; font-size: .5rem; animation: blink 1.8s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  color: var(--white); line-height: 1.08;
+  margin-bottom: 1.2rem;
+}
+.hero-title em { color: var(--teal); font-style: normal; }
+.hero-subtitle {
+  font-size: 1.1rem; color: rgba(255,255,255,.72);
+  max-width: 520px; margin-bottom: 2.2rem; line-height: 1.65;
+}
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 2.8rem; }
+.btn {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .7rem 1.5rem; border-radius: var(--radius);
+  font-weight: 600; font-size: .9rem; cursor: pointer;
+  transition: var(--transition); border: none;
+  font-family: var(--font-body); text-decoration: none;
+}
+.btn-primary {
+  background: var(--teal); color: var(--navy);
+  box-shadow: 0 4px 20px rgba(0,191,165,.4);
+}
+.btn-primary:hover { background: #00d4b8; transform: translateY(-2px); text-decoration: none; color: var(--navy); }
+.btn-outline {
+  background: transparent; color: var(--white);
+  border: 1px solid rgba(255,255,255,.35);
+}
+.btn-outline:hover { background: rgba(255,255,255,.08); text-decoration: none; color: var(--white); }
+.btn-amber {
+  background: var(--amber); color: var(--navy);
+  box-shadow: 0 4px 20px rgba(255,179,0,.35);
+}
+.btn-amber:hover { background: #ffc107; transform: translateY(-2px); text-decoration: none; color: var(--navy); }
+.btn-sm { padding: .45rem 1rem; font-size: .82rem; }
+
+.hero-stats {
+  display: flex; gap: 2.5rem;
+}
+.stat { color: rgba(255,255,255,.6); }
+.stat strong { display: block; font-size: 1.7rem; color: var(--white); line-height: 1; margin-bottom: .2rem; }
+.stat span { font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
+
+/* Hero visual (pump diagram) */
+.hero-visual {
+  display: flex; align-items: center; justify-content: center;
+}
+.pump-diagram {
+  width: 360px; height: 360px; position: relative;
+}
+.pump-diagram svg { width: 100%; height: 100%; }
+
+/* ═══════════════════════════════════════════════════════════
+   SECTION ACCENT CHIP
+═══════════════════════════════════════════════════════════ */
+.chip {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-size: .72rem; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; padding: .28rem .75rem;
+  border-radius: 40px; margin-bottom: .8rem;
+}
+.chip-teal { background: var(--teal-l); color: var(--teal-d); }
+.chip-amber { background: var(--amber-l); color: #8a6000; }
+.chip-red   { background: var(--red-l);   color: #b71c1c; }
+.chip-navy  { background: rgba(11,31,54,.08); color: var(--navy); }
+.chip-green { background: var(--green-l); color: var(--green); }
+
+/* ═══════════════════════════════════════════════════════════
+   KEY CALLOUT BOXES
+═══════════════════════════════════════════════════════════ */
+.idea-box, .error-box, .tip-box, .case-box {
+  border-radius: var(--radius); padding: 1.1rem 1.35rem;
+  margin: 1.5rem 0; display: flex; gap: 1rem; align-items: flex-start;
+}
+.idea-box  { background: var(--teal-l);  border-left: 4px solid var(--teal-d); }
+.error-box { background: var(--red-l);   border-left: 4px solid var(--red); }
+.tip-box   { background: var(--amber-l); border-left: 4px solid var(--amber); }
+.case-box  { background: var(--green-l); border-left: 4px solid var(--green); }
+.box-icon  { font-size: 1.4rem; flex-shrink: 0; margin-top: .05rem; }
+.box-title { font-weight: 700; font-size: .88rem; text-transform: uppercase;
+             letter-spacing: .06em; margin-bottom: .35rem; }
+.idea-box  .box-title { color: var(--teal-d); }
+.error-box .box-title { color: var(--red); }
+.tip-box   .box-title { color: #8a6000; }
+.case-box  .box-title { color: var(--green); }
+.box-text  { font-size: .93rem; line-height: 1.6; }
+
+/* ═══════════════════════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════════════════════ */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+  overflow: hidden;
+}
+.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.card-header {
+  padding: 1.4rem 1.5rem 1rem;
+  border-bottom: 1px solid var(--gray-l);
+}
+.card-body { padding: 1.2rem 1.5rem 1.5rem; }
+.card-icon {
+  width: 48px; height: 48px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; margin-bottom: .9rem;
+}
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 1.5rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 1.5rem; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 1.25rem; }
+
+/* ═══════════════════════════════════════════════════════════
+   EQUATION BLOCK
+═══════════════════════════════════════════════════════════ */
+.eq-block {
+  background: var(--navy);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 2rem;
+  margin: 1.2rem 0;
+  text-align: center;
+}
+.eq-block .eq {
+  font-family: var(--font-mono);
+  font-size: 1.2rem; color: var(--teal);
+  display: block; margin-bottom: .5rem;
+}
+.eq-block .eq-desc { font-size: .85rem; color: rgba(255,255,255,.65); }
+
+/* ═══════════════════════════════════════════════════════════
+   TABLE
+═══════════════════════════════════════════════════════════ */
+.table-wrap { overflow-x: auto; margin: 1.5rem 0; border-radius: var(--radius-lg); border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+thead { background: var(--navy); color: var(--white); }
+thead th { padding: .9rem 1rem; text-align: left; font-weight: 600; font-size: .82rem; letter-spacing: .04em; }
+tbody td { padding: .8rem 1rem; border-bottom: 1px solid var(--gray-l); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--gray-ll); }
+td strong { color: var(--navy); }
+
+/* ═══════════════════════════════════════════════════════════
+   PARAMETERS SECTION
+═══════════════════════════════════════════════════════════ */
+.param-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.4rem 1.5rem;
+  display: flex; align-items: flex-start; gap: 1rem;
+}
+.param-icon {
+  width: 44px; height: 44px; border-radius: 9px;
+  background: var(--navy); color: var(--teal);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono); font-size: .9rem; font-weight: 700;
+  flex-shrink: 0;
+}
+.param-name { font-weight: 700; color: var(--navy); font-size: 1rem; margin-bottom: .2rem; }
+.param-formula { font-family: var(--font-mono); font-size: .88rem; color: var(--teal-d);
+                 background: var(--teal-l); padding: .2rem .6rem; border-radius: 5px;
+                 display: inline-block; margin: .3rem 0; }
+.param-unit { font-size: .8rem; color: var(--gray); }
+.param-desc { font-size: .88rem; line-height: 1.55; margin-top: .35rem; }
+
+/* ═══════════════════════════════════════════════════════════
+   SLIDER CONTROLS
+═══════════════════════════════════════════════════════════ */
+.slider-panel {
+  background: var(--navy); color: var(--white);
+  border-radius: var(--radius-lg); padding: 1.6rem 2rem; margin-bottom: 1.5rem;
+}
+.slider-title { font-size: 1rem; font-weight: 700; margin-bottom: 1.2rem; color: var(--teal); }
+.slider-row { display: flex; align-items: center; gap: 1rem; margin-bottom: .9rem; flex-wrap: wrap; }
+.slider-label { font-size: .83rem; font-weight: 600; color: rgba(255,255,255,.8); min-width: 140px; }
+input[type=range] {
+  flex: 1; min-width: 140px;
+  -webkit-appearance: none;
+  height: 6px; border-radius: 3px;
+  background: rgba(255,255,255,.2); outline: none; cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--teal); cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,191,165,.5);
+}
+.slider-val {
+  font-family: var(--font-mono); font-size: .88rem;
+  color: var(--teal); min-width: 60px; text-align: right; font-weight: 600;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   QUIZ
+═══════════════════════════════════════════════════════════ */
+.quiz-q { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.6rem; margin-bottom: 1.25rem; }
+.quiz-q-text { font-weight: 600; color: var(--navy); margin-bottom: 1rem; font-size: 1rem; }
+.quiz-opts { list-style: none; padding: 0; }
+.quiz-opt {
+  padding: .7rem 1rem; margin-bottom: .5rem;
+  border: 1.5px solid var(--border); border-radius: var(--radius);
+  cursor: pointer; font-size: .92rem; transition: var(--transition);
+  display: flex; align-items: center; gap: .7rem;
+}
+.quiz-opt:hover { border-color: var(--teal); background: var(--teal-l); }
+.quiz-opt.correct { background: var(--green-l); border-color: var(--green); color: var(--green); }
+.quiz-opt.wrong   { background: var(--red-l);   border-color: var(--red);   color: var(--red); }
+.quiz-opt .opt-letter { font-weight: 700; font-size: .8rem; width: 22px; height: 22px; border-radius: 50%;
+                        background: var(--gray-l); display: flex; align-items: center; justify-content: center;
+                        flex-shrink: 0; }
+.quiz-feedback { margin-top: .7rem; font-size: .88rem; padding: .6rem .9rem; border-radius: 6px; display: none; }
+.quiz-score-bar { background: var(--navy); border-radius: var(--radius-lg); padding: 1.4rem 2rem; text-align: center; }
+.quiz-score-val { font-size: 2.5rem; font-weight: 700; color: var(--teal); font-family: var(--font-mono); }
+
+/* ═══════════════════════════════════════════════════════════
+   ABET
+═══════════════════════════════════════════════════════════ */
+.abet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 1.25rem; }
+.abet-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.3rem 1.4rem;
+  border-top: 4px solid var(--teal);
+  transition: var(--transition);
+}
+.abet-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.abet-code { font-family: var(--font-mono); font-size: .75rem; color: var(--teal-d);
+             background: var(--teal-l); padding: .18rem .55rem; border-radius: 4px;
+             margin-bottom: .6rem; display: inline-block; font-weight: 600; }
+.abet-title { font-weight: 700; color: var(--navy); margin-bottom: .4rem; font-size: .97rem; }
+.abet-desc { font-size: .87rem; color: var(--gray); line-height: 1.55; }
+.abet-outcomes { list-style: none; padding: 0; margin-top: .6rem; }
+.abet-outcomes li { font-size: .83rem; padding: .22rem 0; display: flex; gap: .5rem; align-items: flex-start; }
+.abet-outcomes li::before { content: '→'; color: var(--teal); flex-shrink: 0; font-weight: 700; }
+
+/* ═══════════════════════════════════════════════════════════
+   MEDIA RESOURCES
+═══════════════════════════════════════════════════════════ */
+.resource-card {
+  display: flex; align-items: center; gap: 1rem;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1rem 1.2rem;
+  margin-bottom: .8rem; transition: var(--transition);
+}
+.resource-card:hover { border-color: var(--teal); background: var(--teal-l); text-decoration: none; }
+.resource-icon { width: 40px; height: 40px; border-radius: 8px;
+                 background: var(--navy); display: flex; align-items: center;
+                 justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+.resource-title { font-weight: 600; font-size: .92rem; color: var(--navy); }
+.resource-desc  { font-size: .8rem; color: var(--gray); margin-top: .1rem; }
+
+/* ═══════════════════════════════════════════════════════════
+   CLASSIFICATION TABS
+═══════════════════════════════════════════════════════════ */
+.tab-btns { display: flex; gap: .5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.tab-btn {
+  padding: .55rem 1.2rem; border-radius: 40px;
+  border: 1.5px solid var(--border); background: var(--white);
+  font-weight: 600; font-size: .85rem; cursor: pointer;
+  transition: var(--transition); font-family: var(--font-body); color: var(--slate);
+}
+.tab-btn.active, .tab-btn:hover { background: var(--navy); color: var(--white); border-color: var(--navy); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn .3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+
+/* ═══════════════════════════════════════════════════════════
+   CAVITATION
+═══════════════════════════════════════════════════════════ */
+.npsh-visual {
+  background: var(--navy); border-radius: var(--radius-lg); padding: 2rem;
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.npsh-bar-label { font-size: .82rem; font-weight: 600; color: rgba(255,255,255,.7); margin-bottom: .3rem; }
+.npsh-bar-track { background: rgba(255,255,255,.12); border-radius: 4px; height: 28px; position: relative; }
+.npsh-bar-fill  { height: 100%; border-radius: 4px; display: flex; align-items: center; padding: 0 .8rem;
+                  font-size: .8rem; font-weight: 700; color: var(--navy); transition: width .5s ease; }
+.npsh-d { background: var(--teal); }
+.npsh-r { background: var(--amber); }
+.npsh-status { text-align: center; padding: .9rem; border-radius: var(--radius); font-weight: 700; font-size: .95rem; transition: .3s; }
+
+/* ═══════════════════════════════════════════════════════════
+   INDUSTRIAL APPS
+═══════════════════════════════════════════════════════════ */
+.app-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden;
+  transition: var(--transition);
+}
+.app-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.app-header { padding: 1.1rem 1.3rem; display: flex; align-items: center; gap: .8rem; }
+.app-emoji { font-size: 1.8rem; }
+.app-name { font-weight: 700; color: var(--white); font-size: .97rem; }
+.app-industry { font-size: .78rem; color: rgba(255,255,255,.7); }
+.app-body { padding: 1.1rem 1.3rem; }
+.app-row { display: flex; gap: .5rem; margin-bottom: .5rem; font-size: .87rem; }
+.app-label { font-weight: 700; color: var(--navy); min-width: 95px; }
+.app-risk { margin-top: .5rem; padding: .5rem .7rem; background: var(--red-l); border-radius: 6px;
+            font-size: .82rem; color: var(--red); font-weight: 600; }
+
+/* ═══════════════════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════════════════ */
+footer {
+  background: var(--navy);
+  padding: 3.5rem 0 2rem;
+  color: rgba(255,255,255,.65);
+}
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3rem; margin-bottom: 2.5rem; }
+@media(max-width:700px){ .footer-grid{ grid-template-columns:1fr; gap:2rem; } }
+.footer-brand h3 { color: var(--white); font-family: var(--font-display); margin-bottom: .5rem; }
+.footer-brand p  { font-size: .88rem; line-height: 1.65; }
+.footer-col h4 { color: rgba(255,255,255,.85); font-size: .88rem; font-weight: 700;
+                 letter-spacing: .06em; text-transform: uppercase; margin-bottom: .8rem; }
+.footer-col ul { list-style: none; padding: 0; }
+.footer-col li { margin-bottom: .35rem; }
+.footer-col a  { color: rgba(255,255,255,.55); font-size: .88rem; transition: .18s; }
+.footer-col a:hover { color: var(--teal); text-decoration: none; }
+.footer-bottom { border-top: 1px solid rgba(255,255,255,.1); padding-top: 1.5rem;
+                 display: flex; justify-content: space-between; align-items: center;
+                 font-size: .82rem; flex-wrap: wrap; gap: .5rem; }
+.teal { color: var(--teal); }
+
+/* ═══════════════════════════════════════════════════════════
+   PROGRESS / SCROLL INDICATOR
+═══════════════════════════════════════════════════════════ */
+#progress-bar {
+  position: fixed; top: 0; left: 0; z-index: 2000;
+  height: 3px; background: var(--teal);
+  width: 0%; transition: width .1s linear;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PUMP CLASSIFICATION TREE
+═══════════════════════════════════════════════════════════ */
+.tree { font-size: .88rem; }
+.tree-root {
+  background: var(--navy); color: var(--white); border-radius: var(--radius);
+  padding: .6rem 1.2rem; font-weight: 700; text-align: center;
+  margin-bottom: 1rem; display: inline-block; min-width: 160px;
+}
+.tree-level { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.tree-node {
+  border: 2px solid var(--border); background: var(--white);
+  border-radius: var(--radius); padding: .55rem 1rem; font-weight: 600; color: var(--navy);
+  text-align: center; min-width: 130px;
+}
+.tree-node.teal { border-color: var(--teal); background: var(--teal-l); }
+.tree-node.amber { border-color: var(--amber); background: var(--amber-l); }
+.tree-line { width: 2px; background: var(--border); margin: 0 auto; }
+
+/* ═══════════════════════════════════════════════════════════
+   REFERENCES
+═══════════════════════════════════════════════════════════ */
+.ref-item { padding: .7rem 0; border-bottom: 1px solid var(--gray-l); font-size: .9rem; }
+.ref-item:last-child { border-bottom: none; }
+.ref-num { font-family: var(--font-mono); color: var(--teal-d); font-weight: 700;
+           margin-right: .6rem; font-size: .85rem; }
+.ref-authors { color: var(--slate); }
+.ref-title  { font-style: italic; color: var(--navy); }
+.ref-source { color: var(--gray); }
+
+/* ═══════════════════════════════════════════════════════════
+   ACTIVITIES
+═══════════════════════════════════════════════════════════ */
+.activity {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.5rem;
+  margin-bottom: 1.2rem; border-left: 4px solid var(--teal);
+}
+.activity-tag { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+                color: var(--teal-d); margin-bottom: .5rem; }
+.activity-title { font-weight: 700; color: var(--navy); font-size: 1rem; margin-bottom: .5rem; }
+.activity-steps { font-size: .9rem; }
+
+/* ═══════════════════════════════════════════════════════════
+   OPERATING POINT DISPLAY
+═══════════════════════════════════════════════════════════ */
+.op-display {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr));
+  gap: 1rem; margin-bottom: 1.5rem;
+}
+.op-metric {
+  background: var(--navy); border-radius: var(--radius); padding: 1rem 1.2rem; text-align: center;
+}
+.op-metric-val { font-size: 1.6rem; font-weight: 700; font-family: var(--font-mono); color: var(--teal); }
+.op-metric-lbl { font-size: .78rem; color: rgba(255,255,255,.6); margin-top: .2rem; }
+
+/* ═══════════════════════════════════════════════════════════
+   SELECTION FLOWCHART (simple visual)
+═══════════════════════════════════════════════════════════ */
+.flow-step {
+  display: flex; align-items: center; gap: 1rem; margin-bottom: .8rem;
+}
+.flow-num {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--navy); color: var(--teal);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .95rem; flex-shrink: 0;
+}
+.flow-text { font-size: .93rem; }
+.flow-arrow { font-size: 1.3rem; color: var(--teal); text-align: center; margin: .2rem 0 .2rem 1.1rem; }
+
+/* back to top */
+#back-top {
+  position: fixed; bottom: 2rem; right: 2rem; z-index: 900;
+  width: 44px; height: 44px; background: var(--teal); color: var(--navy);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; box-shadow: 0 4px 16px rgba(0,191,165,.4);
+  opacity: 0; pointer-events: none; transition: .3s; cursor: pointer; border: none;
+}
+#back-top.visible { opacity: 1; pointer-events: auto; }
+#back-top:hover { background: var(--teal-d); }
+</style>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div id="progress-bar"></div>
+
+<!-- Back to top -->
+<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Volver arriba">↑</button>
+
+<!-- ════════════════════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════════════════ -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <div class="nav-logo">UV</div>
+      <span><span class="teal">740032C</span> · Mecánica de Fluidos</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#definicion">Definición</a></li>
+      <li><a href="#clasificacion">Clasificación</a></li>
+      <li><a href="#parametros">Parámetros</a></li>
+      <li><a href="#cavitacion">Cavitación</a></li>
+      <li><a href="#curvas">Curvas</a></li>
+      <li><a href="#seleccion">Selección</a></li>
+      <li><a href="#aplicaciones">Aplicaciones</a></li>
+      <li><a href="#abet">ABET</a></li>
+      <li><a href="#quiz">Quiz</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-content">
+    <div>
+      <div class="hero-badge">Ingeniería Química · 5° Semestre</div>
+      <h1 class="hero-title">Bombas en<br><em>Mecánica de Fluidos</em></h1>
+      <p class="hero-subtitle">
+        Recurso académico integral para el análisis, diseño y selección de sistemas de bombeo
+        en procesos industriales. Contenido alineado con estándares <strong style="color:var(--teal)">ABET</strong>,
+        con visualizaciones interactivas y enfoque de ingeniería química.
+      </p>
+      <div class="hero-ctas">
+        <a href="#clasificacion" class="btn btn-primary">→ Ver clasificación</a>
+        <a href="#curvas" class="btn btn-amber">📈 Ver curvas H-Q</a>
+        <a href="#quiz" class="btn btn-outline">🎯 Autoevaluación</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><strong>15</strong><span>Secciones</span></div>
+        <div class="stat"><strong>6</strong><span>Gráficas interactivas</span></div>
+        <div class="stat"><strong>ABET</strong><span>Alineado</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <svg class="pump-diagram" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg">
+        <!-- Casing centrifugal pump illustration -->
+        <defs>
+          <radialGradient id="casing-g" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#1A3A5C"/>
+            <stop offset="100%" stop-color="#0B1F36"/>
+          </radialGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Outer casing volute -->
+        <circle cx="180" cy="180" r="145" fill="url(#casing-g)" stroke="#00BFA5" stroke-width="2" stroke-dasharray="8 4"/>
+        <!-- Volute spiral -->
+        <path d="M180 60 A120 120 0 1 1 60 180 A90 90 0 1 0 180 90 Z"
+              fill="none" stroke="#00BFA5" stroke-width="1.5" opacity="0.4"/>
+        <!-- Impeller blades -->
+        <g transform="translate(180,180)" id="impeller">
+          <circle r="72" fill="#132D4A" stroke="#00897B" stroke-width="2"/>
+          <circle r="20" fill="#0B1F36" stroke="#00BFA5" stroke-width="2.5"/>
+          <path d="M0 -72 Q30,-45 20,-20 Q12,-10 0,0" fill="#1A3A5C" stroke="#00BFA5" stroke-width="1.5"/>
+          <path d="M-72 0 Q-45,30 -20,20 Q-10,12 0,0" fill="#1A3A5C" stroke="#00BFA5" stroke-width="1.5"/>
+          <path d="M51 -51 Q52,5 20,20 Q10,12 0,0" fill="#1A3A5C" stroke="#00BFA5" stroke-width="1.5"/>
+          <path d="M51 51 Q-5,52 -20,20 Q-12,10 0,0" fill="#1A3A5C" stroke="#00BFA5" stroke-width="1.5"/>
+          <path d="M-51 51 Q-52,-5 -20,-20 Q-10,-12 0,0" fill="#1A3A5C" stroke="#00BFA5" stroke-width="1.5"/>
+          <path d="M0 72 Q-30,45 -20,20 Q-12,10 0,0" fill="#1A3A5C" stroke="#00BFA5" stroke-width="1.5"/>
+          <!-- Arrows inside impeller -->
+          <path d="M-55 -20 L-30 -20" stroke="#FFB300" stroke-width="1.5" fill="none" marker-end="url(#arrow-y)"/>
+          <path d="M-20 55 L-20 30" stroke="#FFB300" stroke-width="1.5" fill="none" marker-end="url(#arrow-y)"/>
+        </g>
+        <defs>
+          <marker id="arrow-y" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto">
+            <polygon points="0,0 5,2.5 0,5" fill="#FFB300"/>
+          </marker>
+          <marker id="arrow-t" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto">
+            <polygon points="0,0 5,2.5 0,5" fill="#00BFA5"/>
+          </marker>
+        </defs>
+        <!-- Inlet pipe -->
+        <rect x="152" y="20" width="56" height="55" fill="#132D4A" stroke="#00BFA5" stroke-width="2"/>
+        <path d="M170 55 L190 55" stroke="#00BFA5" stroke-width="2" fill="none" marker-end="url(#arrow-t)"/>
+        <text x="180" y="15" text-anchor="middle" fill="#00BFA5" font-size="11" font-family="IBM Plex Sans,sans-serif">SUCCIÓN</text>
+        <!-- Outlet pipe -->
+        <rect x="285" y="152" width="60" height="56" fill="#132D4A" stroke="#FFB300" stroke-width="2"/>
+        <path d="M300 175 L320 175" stroke="#FFB300" stroke-width="2" fill="none" marker-end="url(#arrow-y)"/>
+        <text x="340" y="148" fill="#FFB300" font-size="11" font-family="IBM Plex Sans,sans-serif">DESCARGA</text>
+        <!-- Labels -->
+        <text x="180" y="340" text-anchor="middle" fill="rgba(255,255,255,.5)" font-size="10" font-family="IBM Plex Mono,monospace">Bomba Centrífuga — Vista Esquemática</text>
+        <!-- Rotation indicator -->
+        <path d="M180 120 A60 60 0 0 1 235 165" fill="none" stroke="#00BFA5" stroke-width="2" stroke-dasharray="4 2"/>
+        <polygon points="235,155 245,170 230,172" fill="#00BFA5" opacity="0.8"/>
+        <text x="220" y="118" fill="#00BFA5" font-size="10" font-family="IBM Plex Sans,sans-serif">ω</text>
+        <!-- Spin animation for impeller -->
+        <animateTransform xlink:href="#impeller" attributeName="transform"
+          type="rotate" from="0 180 180" to="360 180 180" dur="6s" repeatCount="indefinite"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     §1 DEFINICIÓN
+════════════════════════════════════════════════════════ -->
+<section id="definicion">
+  <div class="container">
+    <div class="section-header">
+      <div class="chip chip-teal">Sección 1</div>
+      <h2>¿Qué es una Bomba?</h2>
+      <p>Definición técnica, función energética y rol en los procesos de ingeniería química.</p>
+    </div>
+    <div class="grid-2" style="align-items:start;gap:2.5rem;">
+      <div>
+        <p>Una <strong>bomba hidráulica</strong> es una máquina de fluidos que transfiere energía mecánica de una fuente externa (motor eléctrico, turbina, motor de combustión interna) a un fluido incompresible, incrementando su <strong>presión, velocidad o elevación</strong>.</p>
+        <p>En términos energéticos, la bomba aumenta la <em>energía total por unidad de peso</em> del fluido, cuantificada por la <strong>altura manométrica total H</strong> [m]. Esta relación se establece aplicando la ecuación de Bernoulli entre la succión (s) y la descarga (d) de la bomba:</p>
+        <div class="eq-block">
+          <span class="eq">H = (P_d - P_s)/ρg  +  (v_d² - v_s²)/2g  +  (z_d - z_s)</span>
+          <span class="eq-desc">H [m] = altura de presión + altura cinética + altura estática</span>
+        </div>
+        <div class="idea-box">
+          <span class="box-icon">💡</span>
+          <div>
+            <div class="box-title">Idea clave</div>
+            <div class="box-text">La bomba no crea fluido ni genera presión por sí misma: <strong>transforma energía mecánica en energía hidráulica</strong>. La presión de descarga es consecuencia de la resistencia del sistema, no una propiedad intrínseca de la bomba.</div>
+          </div>
+        </div>
+        <div class="error-box">
+          <span class="box-icon">⚠️</span>
+          <div>
+            <div class="box-title">Error común</div>
+            <div class="box-text">Confundir <em>caudal</em> con <em>velocidad</em>, o creer que una bomba de mayor potencia siempre entrega mayor caudal. El caudal depende de la intersección de la curva bomba con la curva del sistema, no solo de la potencia del motor.</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div class="chip chip-navy">Perspectiva energética</div>
+            <h3>Ecuación de energía (Bernoulli modificada)</h3>
+          </div>
+          <div class="card-body">
+            <div class="eq-block" style="margin-top:0;">
+              <span class="eq">P₁/ρg + v₁²/2g + z₁ + H_bomba = P₂/ρg + v₂²/2g + z₂ + h_L</span>
+              <span class="eq-desc">Balance entre puntos 1 (succión) y 2 (descarga)</span>
+            </div>
+            <ul style="font-size:.9rem;margin-top:1rem;">
+              <li><code>P/ρg</code> — altura de presión [m]</li>
+              <li><code>v²/2g</code> — altura cinética [m]</li>
+              <li><code>z</code> — altura potencial o elevación [m]</li>
+              <li><code>H_bomba</code> — altura entregada por la bomba [m]</li>
+              <li><code>h_L</code> — pérdidas de carga en tuberías y accesorios [m]</li>
+              <li><code>ρ</code> — densidad del fluido [kg/m³]</li>
+              <li><code>g</code> — aceleración gravitacional = 9.81 m/s²</li>
+            </ul>
+            <div class="case-box" style="margin-top:1rem;">
+              <span class="box-icon">🏭</span>
+              <div>
+                <div class="box-title">Caso industrial</div>
+                <div class="box-text">En la Planta de Tratamiento de Aguas de Cañaveralejo (Cali), las bombas de elevación deben superar ΔH ≈ 45 m de altura estática más 12 m de pérdidas en tubería, con Q ≈ 3.5 m³/s. Eso exige bombas de 2000+ kW.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     §2 CLASIFICACIÓN
+════════════════════════════════════════════════════════ -->
+<section id="clasificacion">
+  <div class="container">
+    <div class="section-header">
+      <div class="chip chip-amber">Sección 2</div>
+      <h2>Clasificación de Bombas</h2>
+      <p>Taxonomía completa basada en el principio de transferencia de energía al fluido.</p>
+    </div>
+
+    <!-- Tree diagram -->
+    <div style="text-align:center;margin-bottom:2.5rem;">
+      <div class="tree">
+        <div style="display:flex;justify-content:center;"><div class="tree-root">BOMBAS</div></div>
+        <div class="tree-line" style="height:28px;"></div>
+        <div class="tree-level">
+          <div class="tree-node teal">Bombas de<br>Desplazamiento<br>Positivo</div>
+          <div class="tree-node amber">Turbomáquinas<br>(Rotodinámicas)</div>
+          <div class="tree-node" style="border-color:#7B1FA2;background:#F3E5F5;color:#4A148C;">Bombas de<br>Efecto Especial</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-btns">
+      <button class="tab-btn active" onclick="switchTab('tab-dp','this')">Desplazamiento Positivo</button>
+      <button class="tab-btn" onclick="switchTab('tab-turbo','this')">Turbomáquinas</button>
+      <button class="tab-btn" onclick="switchTab('tab-especial','this')">Efecto Especial</button>
+      <button class="tab-btn" onclick="switchTab('tab-comp','this')">Tabla Comparativa</button>
+    </div>
+
+    <!-- Tab: Desplazamiento positivo -->
+    <div id="tab-dp" class="tab-panel active">
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="card-icon" style="background:#E3F2FD;font-size:1.6rem;">⚙️</div>
+            <h3>Bombas Alternativas (Pistón / Émbolo)</h3>
+            <p style="font-size:.9rem;">El fluido es desplazado por el movimiento lineal de un pistón dentro de un cilindro. El caudal es proporcional a la velocidad de giro y al volumen desplazado.</p>
+            <ul style="font-size:.85rem;">
+              <li>Caudal: pulsante (se mitiga con acumuladores)</li>
+              <li>Presión: hasta 700 bar (hidráulica industrial)</li>
+              <li>Eficiencia volumétrica: 90–98%</li>
+              <li>Fluidos: limpios, viscosos, reactivos concentrados</li>
+            </ul>
+            <div class="tip-box" style="margin-top:.8rem;">
+              <div class="box-icon">⚡</div>
+              <div><div class="box-title">Aplicación IQ</div><div class="box-text">Dosificación de reactivos en síntesis de polímeros. Caudal conocido e independiente de la presión.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="card-icon" style="background:#F3E5F5;font-size:1.6rem;">🔁</div>
+            <h3>Bombas de Engranajes</h3>
+            <p style="font-size:.9rem;">Dos engranajes (interno-externo o externo-externo) atrapan fluido entre sus dientes y lo desplazan hacia la descarga. Ideales para líquidos muy viscosos.</p>
+            <ul style="font-size:.85rem;">
+              <li>Viscosidad: 10–100,000 cSt</li>
+              <li>Presión: hasta 200 bar</li>
+              <li>Caudal: continuo y uniforme</li>
+              <li>No apto para: fluidos con sólidos en suspensión</li>
+            </ul>
+            <div class="tip-box" style="margin-top:.8rem;">
+              <div class="box-icon">⚡</div>
+              <div><div class="box-title">Aplicación IQ</div><div class="box-text">Bombeo de aceites, betunes, lubricantes, resinas termoplásticas fundidas en extrusoras.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="card-icon" style="background:#E8F5E9;font-size:1.6rem;">🌀</div>
+            <h3>Bombas de Tornillo (Helicoidal)</h3>
+            <p style="font-size:.9rem;">Uno o más tornillos helicoidales confinan y desplazan el fluido axialmente. Flujo muy suave, sin pulsaciones, ideales para fluidos sensibles a la cizalla.</p>
+            <ul style="font-size:.85rem;">
+              <li>Flujo: suave, sin pulsaciones</li>
+              <li>Velocidad: hasta 18,000 rpm</li>
+              <li>Fluidos: aceites, jugos, cerveza, vino</li>
+              <li>Sensibilidad a sólidos: baja</li>
+            </ul>
+            <div class="tip-box" style="margin-top:.8rem;">
+              <div class="box-icon">⚡</div>
+              <div><div class="box-title">Aplicación IQ</div><div class="box-text">Industria alimentaria y farmacéutica donde el fluido no debe desnaturalizarse ni degradarse.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="card-icon" style="background:#FFF8E1;font-size:1.6rem;">🔶</div>
+            <h3>Bombas de Lóbulos</h3>
+            <p style="font-size:.9rem;">Similar a los engranajes pero con lóbulos de perfil suave. Sin contacto entre los rotores. Fácil limpieza (CIP/SIP). Ideales para industria sanitaria.</p>
+            <ul style="font-size:.85rem;">
+              <li>Diseño higiénico: conforme FDA/EHEDG</li>
+              <li>Fluidos: pastas, purés, cremas, geles</li>
+              <li>Facilidad de limpieza: muy alta</li>
+              <li>Presión: hasta 15 bar</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="card-icon" style="background:#FCE4EC;font-size:1.6rem;">🔘</div>
+            <h3>Bombas Peristálticas</h3>
+            <p style="font-size:.9rem;">El fluido viaja por el interior de una manguera flexible comprimida por rodillos. El fluido no entra en contacto con las partes mecánicas de la bomba.</p>
+            <ul style="font-size:.85rem;">
+              <li>Biocompatibilidad: máxima</li>
+              <li>Fluidos: suspensiones, células, reactivos peligrosos</li>
+              <li>Caudal: muy bajo (microbombeo) hasta 50 m³/h</li>
+              <li>Reversible: sí</li>
+            </ul>
+            <div class="tip-box" style="margin-top:.8rem;">
+              <div class="box-icon">⚡</div>
+              <div><div class="box-title">Aplicación IQ</div><div class="box-text">Biorreactores, dosificación de ácidos/bases en reactores batch, manejo de sangre en plantas farmacéuticas.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="card-icon" style="background:#E0F2F1;font-size:1.6rem;">📌</div>
+            <h3>Bombas de Membrana (Diafragma)</h3>
+            <p style="font-size:.9rem;">Una membrana flexible alternante desplaza el fluido. La membrana separa hidráulicamente el fluido de bombeo del mecanismo accionador.</p>
+            <ul style="font-size:.85rem;">
+              <li>Caudal: pulsante (hasta 12 m³/h)</li>
+              <li>Ideal para: fluidos corrosivos, tóxicos, abrasivos</li>
+              <li>Sin sello mecánico: cero fugas al exterior</li>
+              <li>Presión: hasta 100 bar</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Turbomáquinas -->
+    <div id="tab-turbo" class="tab-panel">
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="card-icon" style="background:var(--teal-l);font-size:1.6rem;">🌊</div>
+            <h3>Bomba Centrífuga</h3>
+            <p style="font-size:.9rem;">El tipo más usado en la industria química. Un impulsor rotatorio imparte velocidad al fluido; la carcasa voluta convierte energía cinética en presión.</p>
+            <ul style="font-size:.85rem;">
+              <li>Caudales: 1–100,000 m³/h</li>
+              <li>Alturas: 2–300 m (por etapa)</li>
+              <li>Fluidos: líquidos de baja-media viscosidad (&lt;500 cSt)</li>
+              <li>Eficiencia pico: 75–90%</li>
+            </ul>
+            <div class="idea-box" style="margin-top:.8rem;">
+              <div class="box-icon">💡</div>
+              <div><div class="box-title">Principio</div><div class="box-text">Ley de Euler: H = (u₂·v_{u2} − u₁·v_{u1}) / g, donde u = velocidad periférica y v_u = componente tangencial de velocidad absoluta.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="card-icon" style="background:#E8F5E9;font-size:1.6rem;">⬆️</div>
+            <h3>Bomba Axial (Hélice)</h3>
+            <p style="font-size:.9rem;">El fluido fluye paralelamente al eje de rotación. El impulsor actúa como una hélice de avión. Altos caudales, baja altura manométrica.</p>
+            <ul style="font-size:.85rem;">
+              <li>Caudales: muy altos (&gt;10,000 m³/h)</li>
+              <li>Alturas: 1–15 m</li>
+              <li>Fluidos: agua limpia, refrigerantes</li>
+              <li>Aplicación: agua de enfriamiento, canales</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="card-icon" style="background:#FFF8E1;font-size:1.6rem;">↗️</div>
+            <h3>Bomba de Flujo Mixto</h3>
+            <p style="font-size:.9rem;">Combina flujo radial (centrífugo) y axial. Ocupa posición intermedia en la curva específica. Versátil para condiciones moderadas de caudal y altura.</p>
+            <ul style="font-size:.85rem;">
+              <li>Caudales: medianos</li>
+              <li>Alturas: 5–60 m</li>
+              <li>Velocidad específica: 60–200 rpm (Ns)</li>
+              <li>Aplicación: irrigación, alcantarillado</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="idea-box" style="margin-top:1.5rem;">
+        <span class="box-icon">💡</span>
+        <div>
+          <div class="box-title">Velocidad específica — criterio de selección de impulsores</div>
+          <div class="box-text">
+            La velocidad específica <strong>N_s = n·Q^0.5 / H^(3/4)</strong> [rpm, m³/s, m] clasifica los impulsores: N_s &lt; 40 → radial (centrífuga); 40 &lt; N_s &lt; 120 → mixto; N_s &gt; 120 → axial. A mayor N_s, mayor caudal a menor altura.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Especial -->
+    <div id="tab-especial" class="tab-panel">
+      <div class="grid-2">
+        <div class="card"><div class="card-body">
+          <div class="card-icon" style="background:#F3E5F5;font-size:1.6rem;">💨</div>
+          <h3>Bomba de Chorro (Eyector)</h3>
+          <p style="font-size:.9rem;">Usa el efecto Venturi: un fluido motriz de alta velocidad crea vacío en la boquilla e induce el fluido bombeado. Sin partes móviles.</p>
+          <ul style="font-size:.85rem;">
+            <li>Sin partes móviles → cero mantenimiento mecánico</li>
+            <li>Eficiencia: baja (20–30%)</li>
+            <li>Ideal para: vacío, líquidos corrosivos, vapor</li>
+          </ul>
+        </div></div>
+        <div class="card"><div class="card-body">
+          <div class="card-icon" style="background:#E8EAF6;font-size:1.6rem;">🔌</div>
+          <h3>Bomba Electromagnética</h3>
+          <p style="font-size:.9rem;">Aplica fuerza de Lorentz (F = J × B) a fluidos conductores eléctricos (metales líquidos). No requiere contacto mecánico con el fluido.</p>
+          <ul style="font-size:.85rem;">
+            <li>Fluidos: Na, Li, Ga líquidos, acero fundido</li>
+            <li>Uso: reactores nucleares de sales fundidas</li>
+            <li>Sin contaminación mecánica del fluido</li>
+          </ul>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- Tab: Comparativa -->
+    <div id="tab-comp" class="tab-panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Característica</th>
+              <th>Centrífuga</th>
+              <th>Pist./Diafragma</th>
+              <th>Engranajes</th>
+              <th>Peristáltica</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Caudal [m³/h]</strong></td><td>1–100,000</td><td>0.001–100</td><td>0.01–500</td><td>0.001–50</td></tr>
+            <tr><td><strong>Presión máx [bar]</strong></td><td>80–300 (multietapa)</td><td>700</td><td>200</td><td>16</td></tr>
+            <tr><td><strong>Viscosidad [cSt]</strong></td><td>&lt;500</td><td>&lt;100,000</td><td>&lt;1,000,000</td><td>&lt;20,000</td></tr>
+            <tr><td><strong>Sólidos en suspensión</strong></td><td>Sí (especial)</td><td>Sí</td><td>No</td><td>Sí</td></tr>
+            <tr><td><strong>Pulsaciones de caudal</strong></td><td>No</td><td>Sí</td><td>Muy bajo</td><td>Sí</td></tr>
+            <tr><td><strong>Fluidos corrosivos</strong></td><td>Con material adecuado</td><td>Sí</td><td>Con revestimiento</td><td>Sí (manguera inerte)</td></tr>
+            <tr><td><strong>Biocompatibilidad</strong></td><td>Media</td><td>Alta</td><td>Media</td><td>Máxima</td></tr>
+            <tr><td><strong>Coste de instalación</strong></td><td>Bajo</td><td>Alto</td><td>Medio</td><td>Medio</td></tr>
+            <tr><td><strong>Mantenimiento</strong></td><td>Bajo–Medio</td><td>Alto</td><td>Medio</td><td>Manguera periódica</td></tr>
+            <tr><td><strong>Aplicación típica IQ</strong></td><td>Transporte de proceso</td><td>Dosificación</td><td>Aceites/polímeros</td><td>Farmacéutico/Bio</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     §3 PARÁMETROS
+════════════════════════════════════════════════════════ -->
+<section id="parametros">
+  <div class="container">
+    <div class="section-header">
+      <div class="chip chip-teal">Sección 3</div>
+      <h2>Parámetros Operativos</h2>
+      <p>Variables que cuantifican el desempeño hidráulico y energético de una bomba.</p>
+    </div>
+    <div class="grid-2" style="gap:1.2rem;margin-bottom:2rem;">
+      <div class="param-card">
+        <div class="param-icon">Q</div>
+        <div>
+          <div class="param-name">Caudal Volumétrico</div>
+          <span class="param-formula">Q = A · v_med</span>
+          <div class="param-unit">Unidades: m³/s | m³/h | L/min | gal/min (GPM)</div>
+          <div class="param-desc">Volumen de fluido por unidad de tiempo que pasa por la sección transversal de la tubería. Variable independiente principal en las curvas de bomba.</div>
+        </div>
+      </div>
+      <div class="param-card">
+        <div class="param-icon">H</div>
+        <div>
+          <div class="param-name">Altura Manométrica Total</div>
+          <span class="param-formula">H = ΔP/(ρg) + Δ(v²)/2g + Δz</span>
+          <div class="param-unit">Unidades: m (metros de columna de fluido)</div>
+          <div class="param-desc">Energía por unidad de peso entregada al fluido. Equivale a la diferencia de energía total entre la descarga y la succión. Independiente del fluido para una misma geometría de impulsor.</div>
+        </div>
+      </div>
+      <div class="param-card">
+        <div class="param-icon">P<sub>h</sub></div>
+        <div>
+          <div class="param-name">Potencia Hidráulica (Potencia útil)</div>
+          <span class="param-formula">P_h = ρ · g · Q · H</span>
+          <div class="param-unit">Unidades: W | kW | HP (1 HP = 745.7 W)</div>
+          <div class="param-desc">Potencia efectivamente transferida al fluido. Es la potencia mínima teórica que una bomba ideal (eficiencia = 100%) necesitaría para lograr Q y H.</div>
+        </div>
+      </div>
+      <div class="param-card">
+        <div class="param-icon">P<sub>f</sub></div>
+        <div>
+          <div class="param-name">Potencia al Freno (Brake Power)</div>
+          <span class="param-formula">P_f = P_h / η_total</span>
+          <div class="param-unit">Unidades: kW | HP</div>
+          <div class="param-desc">Potencia real que debe suministrar el motor al eje de la bomba. Siempre mayor que P_h debido a pérdidas mecánicas (fricción de rodamientos, sello) y pérdidas volumétricas (fugas internas).</div>
+        </div>
+      </div>
+      <div class="param-card">
+        <div class="param-icon">η</div>
+        <div>
+          <div class="param-name">Eficiencia Total</div>
+          <span class="param-formula">η = η_h · η_v · η_m = P_h / P_f</span>
+          <div class="param-unit">Adimensional (0 a 1) | típica: 0.60–0.90</div>
+          <div class="param-desc">Producto de eficiencias parciales: <strong>η_h</strong> (hidráulica, pérdidas por fricción en el impulsor), <strong>η_v</strong> (volumétrica, fugas internas), <strong>η_m</strong> (mecánica, fricción en rodamientos y sellos).</div>
+        </div>
+      </div>
+      <div class="param-card">
+        <div class="param-icon">n</div>
+        <div>
+          <div class="param-name">Velocidad de Rotación</div>
+          <span class="param-formula">Las leyes de afinidad: Q∝n, H∝n², P∝n³</span>
+          <div class="param-unit">Unidades: rpm (rev/min)</div>
+          <div class="param-desc">La variación de velocidad modifica drásticamente el comportamiento. Un variador de frecuencia (VFD) que reduce n al 80% reduce la potencia al 51% (n³). Herramienta clave para eficiencia energética.</div>
+        </div>
+      </div>
+    </div>
+    <div class="idea-box">
+      <span class="box-icon">💡</span>
+      <div>
+        <div class="box-title">Leyes de semejanza (Leyes de afinidad) — cambio de velocidad o diámetro de impulsor</div>
+        <div class="box-text">
+          <strong>Q₂/Q₁ = (n₂/n₁)(D₂/D₁)³ &nbsp;|&nbsp; H₂/H₁ = (n₂/n₁)²(D₂/D₁)² &nbsp;|&nbsp; P₂/P₁ = (n₂/n₁)³(D₂/D₁)⁵</strong><br>
+          Estas relaciones son válidas para bombas geométricamente similares operando en el mismo punto de eficiencia. Permiten predecir el comportamiento al cambiar velocidad (VFD) o recortar el impulsor.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     §4 CAVITACIÓN Y NPSH
+════════════════════════════════════════════════════════ -->
+<section id="cavitacion">
+  <div class="container">
+    <div class="section-header">
+      <div class="chip chip-red">Sección 4</div>
+      <h2>Cavitación y NPSH</h2>
+      <p>El fenómeno más destructivo en bombas centrífugas y cómo prevenirlo.</p>
+    </div>
+    <div class="grid-2" style="gap:2.5rem;align-items:start;">
+      <div>
+        <h3>¿Qué es la cavitación?</h3>
+        <p>La cavitación ocurre cuando la <strong>presión local en la succión del impulsor cae por debajo de la presión de vapor del líquido</strong> (P_local < P_v). Esto causa la <em>vaporización instantánea</em> del líquido, formando burbujas de vapor. Cuando estas burbujas alcanzan zonas de mayor presión (en el impulsor), colapsan violentamente generando:</p>
+        <ul>
+          <li>Ondas de presión locales superiores a 1,000 MPa</li>
+          <li>Erosión y picado del material del impulsor</li>
+          <li>Ruido intenso (como cascajo en la bomba)</li>
+          <li>Vibración excesiva, daño a rodamientos y sellos</li>
+          <li>Caída drástica de Q, H y eficiencia</li>
+        </ul>
+        <div class="error-box">
+          <span class="box-icon">⚠️</span>
+          <div>
+            <div class="box-title">Señales de cavitación en campo</div>
+            <div class="box-text">Ruido de cascajo o granizo; vibración inusual; reducción inexplicada de caudal; daño prematuro del impulsor (marcas de picado). No siempre es visible desde fuera: requiere inspección interna.</div>
+          </div>
+        </div>
+        <h3 style="margin-top:1.5rem;">NPSH — Net Positive Suction Head</h3>
+        <p>El <strong>NPSH</strong> cuantifica el margen de presión disponible en la succión para evitar la cavitación. Se distinguen dos valores:</p>
+        <div class="eq-block">
+          <span class="eq">NPSH_D = P_s/(ρg) + v_s²/(2g) − P_v/(ρg)</span>
+          <span class="eq-desc">NPSH Disponible: determinado por el sistema de instalación</span>
+        </div>
+        <div class="eq-block" style="background:var(--navy-m);">
+          <span class="eq" style="color:var(--amber)">NPSH_D > NPSH_R + Margen (0.5–1.0 m)</span>
+          <span class="eq-desc" style="color:rgba(255,255,255,.6)">Condición operativa segura para evitar cavitación</span>
+        </div>
+        <p>El <strong>NPSH_D</strong> se calcula con la instalación; el <strong>NPSH_R</strong> es suministrado por el fabricante de la bomba (determinado experimentalmente en agua a 20°C).</p>
+        <div class="eq-block">
+          <span class="eq">NPSH_D = (P_atm + P_man_s)/ρg − h_f,s − z_s − P_v/ρg</span>
+          <span class="eq-desc">Para sistemas con bomba en superficie y depósito a presión atmosférica</span>
+        </div>
+      </div>
+      <div>
+        <div class="slider-panel">
+          <div class="slider-title">🔧 Simulador NPSH interactivo</div>
+          <div class="slider-row">
+            <span class="slider-label">Temperatura fluido T [°C]</span>
+            <input type="range" id="sl-temp" min="10" max="90" value="25" oninput="updateNPSH()">
+            <span class="slider-val" id="val-temp">25 °C</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-label">Altura aspiración z_s [m]</span>
+            <input type="range" id="sl-zs" min="0" max="9" value="3" step="0.5" oninput="updateNPSH()">
+            <span class="slider-val" id="val-zs">3.0 m</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-label">Pérd. succión h_f,s [m]</span>
+            <input type="range" id="sl-hf" min="0" max="5" value="1" step="0.2" oninput="updateNPSH()">
+            <span class="slider-val" id="val-hf">1.0 m</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-label">NPSH_R de la bomba [m]</span>
+            <input type="range" id="sl-npshr" min="1" max="10" value="4" step="0.5" oninput="updateNPSH()">
+            <span class="slider-val" id="val-npshr">4.0 m</span>
+          </div>
+        </div>
+        <div class="npsh-visual">
+          <div>
+            <div class="npsh-bar-label">NPSH Disponible (NPSH_D)</div>
+            <div class="npsh-bar-track">
+              <div class="npsh-bar-fill npsh-d" id="bar-nphsd" style="width:70%">
+                <span id="txt-nphsd">7.0 m</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="npsh-bar-label">NPSH Requerido (NPSH_R)</div>
+            <div class="npsh-bar-track">
+              <div class="npsh-bar-fill npsh-r" id="bar-nphsr" style="width:40%">
+                <span id="txt-nphsr">4.0 m</span>
+              </div>
+            </div>
+          </div>
+          <div id="npsh-status" class="npsh-status" style="background:var(--green-l);color:var(--green);">
+            ✅ OPERACIÓN SEGURA — Margen: +3.0 m
+          </div>
+        </div>
+        <div style="margin-top:1rem;" id="npsh-chart" style="height:280px;"></div>
+        <div class="tip-box" style="margin-top:1rem;">
+          <div class="box-icon">💡</div>
+          <div><div class="box-title">Remedios ante cavitación</div>
+          <div class="box-text">1) Elevar el nivel del depósito de succión. 2) Aumentar la presión de aspiración. 3) Reducir la longitud o diámetro de la línea de succión. 4) Enfriar el líquido para reducir P_v. 5) Sustituir la bomba por una con menor NPSH_R. 6) Instalar bomba por debajo del nivel del depósito (bomba sumergida o en sótano).</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     §5 CURVAS CARACTERÍSTICAS
+════════════════════════════════════════════════════════ -->
+<section id="curvas">
+  <div class="container">
+    <div class="section-header">
+      <div class="chip chip-teal">Sección 5</div>
+      <h2>Curvas Características</h2>
+      <p>Herramienta fundamental para predecir el comportamiento y seleccionar bombas.</p>
+    </div>
+
+    <!-- Slider panel for operating point -->
+    <div class="slider-panel" style="margin-bottom:1.5rem;">
+      <div class="slider-title">🎛️ Panel de control interactivo — Punto de operación</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div>
+          <div class="slider-row">
+            <span class="slider-label">Resistencia sistema K</span>
+            <input type="range" id="sl-k" min="0.5" max="4" value="1.5" step="0.1" oninput="updateCharts()">
+            <span class="slider-val" id="val-k">1.5</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-label">Altura estática Z [m]</span>
+            <input type="range" id="sl-z" min="0" max="40" value="15" step="1" oninput="updateCharts()">
+            <span class="slider-val" id="val-z">15 m</span>
+          </div>
+        </div>
+        <div>
+          <div class="slider-row">
+            <span class="slider-label">Vel. bomba n [rpm]</span>
+            <input type="range" id="sl-rpm" min="600" max="1800" value="1450" step="50" oninput="updateCharts()">
+            <span class="slider-val" id="val-rpm">1450 rpm</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-label">Diám. impulsor D [mm]</span>
+            <input type="range" id="sl-diam" min="150" max="250" value="200" step="5" oninput="updateCharts()">
+            <span class="slider-val" id="val-diam">200 mm</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Operating point metrics -->
+    <div class="op-display" id="op-metrics">
+      <div class="op-metric"><div class="op-metric-val" id="op-q">—</div><div class="op-metric-lbl">Q operación [m³/h]</div></div>
+      <div class="op-metric"><div class="op-metric-val" id="op-h">—</div><div class="op-metric-lbl">H operación [m]</div></div>
+      <div class="op-metric"><div class="op-metric-val" id="op-eff">—</div><div class="op-metric-lbl">Eficiencia η [%]</div></div>
+      <div class="op-metric"><div class="op-metric-val" id="op-pow">—</div><div class="op-metric-lbl">Potencia [kW]</div></div>
+    </div>
+
+    <div class="grid-2" style="gap:1.5rem;margin-bottom:1.5rem;">
+      <div><canvas id="chart-hq" style="width:100%;display:block;border-radius:var(--radius-lg);"></canvas></div>
+      <div><canvas id="chart-eff" style="width:100%;display:block;border-radius:var(--radius-lg);"></canvas></div>
+    </div>
+    <div style="margin-bottom:1.5rem;"><canvas id="chart-npsh2" style="width:100%;display:block;border-radius:var(--radius-lg);"></canvas></div>
+
+    <div class="grid-2" style="gap:1.5rem;">
+      <div class="idea-box">
+        <span class="box-icon">💡</span>
+        <div>
+          <div class="box-title">Interpretación del punto de operación</div>
+          <div class="box-text">El sistema opera siempre en la <strong>intersección</strong> de la curva H-Q de la bomba con la curva H-Q del sistema. Si aumenta la resistencia del sistema (válvula parcialmente cerrada), el punto de operación se mueve hacia menor Q y mayor H. Si disminuye la resistencia, se mueve hacia mayor Q y menor H.</div>
+        </div>
+      </div>
+      <div class="error-box">
+        <span class="box-icon">⚠️</span>
+        <div>
+          <div class="box-title">Operación fuera del rango BEP</div>
+          <div class="box-text">El <strong>BEP (Best Efficiency Point)</strong> es el punto de máxima eficiencia. Operar sostenidamente fuera del ±25% del Q_BEP genera: carga radial excesiva, vibración, calentamiento del fluido en la voluta, y daño prematuro a rodamientos y sello mecánico.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     §6 SELECCIÓN INDUSTRIAL
+════════════════════════════════════════════════════════ -->
+<section id="seleccion">
+  <div class="container">
+    <div class="section-header">
+      <div class="chip chip-amber">Sección 6</div>
+      <h2>Selección Industrial de Bombas</h2>
+      <p>Metodología sistemática para elegir el tipo y tamaño correcto de bomba.</p>
+    </div>
+    <div class="grid-2" style="gap:2.5rem;align-items:start;">
+      <div>
+        <h3>Proceso de selección — 6 pasos</h3>
+        <div class="flow-step"><div class="flow-num">1</div><div class="flow-text"><strong>Definir el fluido:</strong> composición, densidad (ρ), viscosidad (μ), temperatura, presión de vapor, contenido de sólidos, corrosividad, toxicidad.</div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><div class="flow-num">2</div><div class="flow-text"><strong>Calcular Q y H:</strong> aplicar balance de masa y Bernoulli modificado entre los extremos del sistema. Incluir todas las pérdidas de carga (Darcy-Weisbach, accesorios).</div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><div class="flow-num">3</div><div class="flow-text"><strong>Trazar la curva del sistema:</strong> H_sistema = ΔZ + K·Q² (pérdidas por fricción cuadráticas en Q). Identificar el rango de operación.</div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><div class="flow-num">4</div><div class="flow-text"><strong>Preseleccionar tipo de bomba</strong> según N_s, viscosidad del fluido, presencia de sólidos, requerimientos de higiene (FDA, ATEX), y disponibilidad de mantenimiento.</div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><div class="flow-num">5</div><div class="flow-text"><strong>Verificar NPSH:</strong> calcular NPSH_D para la instalación y confirmar NPSH_D > NPSH_R + margen (mínimo 0.5 m, recomendado 1.0 m).</div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><div class="flow-num">6</div><div class="flow-text"><strong>Confirmar punto de operación</strong> superpuesto sobre las curvas H-Q, η y P del fabricante. Verificar que el punto esté dentro del ±25% del BEP.</div></div>
+        <div class="tip-box" style="margin-top:1.5rem;">
+          <span class="box-icon">🔑</span>
+          <div><div class="box-title">Criterio de viscosidad</div><div class="box-text">Para μ > 50 cP, las curvas de la bomba centrífuga se degradan significativamente. Las normas HI (Hydraulic Institute) y ISO 9906 proveen factores de corrección C_Q, C_H, C_η para aplicar a las curvas del fabricante (medidas en agua).</div></div>
+        </div>
+      </div>
+      <div>
+        <canvas id="chart-compare" style="width:100%;display:block;border-radius:var(--radius-lg);"></canvas>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Criterio</th><th>Centrífuga</th><th>Despl. Positivo</th></tr></thead>
+            <tbody>
+              <tr><td>Alta presión (&gt;20 bar)</td><td>Multietapa ✓</td><td>✅ Mejor</td></tr>
+              <tr><td>Alta viscosidad (&gt;500 cSt)</td><td>❌</td><td>✅</td></tr>
+              <tr><td>Caudal preciso y constante</td><td>❌ (varía con P)</td><td>✅</td></tr>
+              <tr><td>Alto caudal (&gt;100 m³/h)</td><td>✅</td><td>Limitada</td></tr>
+              <tr><td>Fluidos corrosivos/tóxicos</td><td>Con material inerte ✓</td><td>✅ Diafragma</td></tr>
+              <tr><td>Arranque en vacío</td><td>❌ No se autoaprima</td><td>✅ (mayoría)</td></tr>
+              <tr><td>Coste operativo</td><td>✅ Muy bajo</td><td>Medio</td></tr>
+              <tr><td>Mantenimiento</td><td>✅ Simple</td><td>Más complejo</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     §7 APLICACIONES EN PLANTA
+════════════════════════════════════════════════════════ -->
+<section id="aplicaciones">
+  <div class="container">
+    <div class="section-header">
+      <div class="chip chip-green">Sección 7</div>
+      <h2>Aplicaciones Industriales</h2>
+      <p>Casos de uso reales en ingeniería química de proceso con análisis de selección y riesgos.</p>
+    </div>
+    <div class="grid-3">
+      <div class="app-card">
+        <div class="app-header" style="background:linear-gradient(135deg,#0B2A4A,#1565C0);">
+          <div class="app-emoji">🏭</div>
+          <div><div class="app-name">Transporte entre tanques</div><div class="app-industry">Refinería / Petroquímica</div></div>
+        </div>
+        <div class="app-body">
+          <div class="app-row"><span class="app-label">Bomba:</span><span>Centrífuga radial de doble voluta</span></div>
+          <div class="app-row"><span class="app-label">Criterio:</span><span>Alto caudal (&gt;200 m³/h), fluido limpio, baja viscosidad</span></div>
+          <div class="app-row"><span class="app-label">Material:</span><span>Acero al carbono o inoxidable 316L</span></div>
+          <div class="app-risk">⚠️ Riesgo: Sellos en fluidos inflamables — requiere sello mecánico doble con fluido barrera.</div>
+        </div>
+      </div>
+      <div class="app-card">
+        <div class="app-header" style="background:linear-gradient(135deg,#1B5E20,#2E7D32);">
+          <div class="app-emoji">⚗️</div>
+          <div><div class="app-name">Alimentación de reactor</div><div class="app-industry">Síntesis química</div></div>
+        </div>
+        <div class="app-body">
+          <div class="app-row"><span class="app-label">Bomba:</span><span>Dosificadora de émbolo o diafragma</span></div>
+          <div class="app-row"><span class="app-label">Criterio:</span><span>Caudal preciso y controlable, reactivos concentrados</span></div>
+          <div class="app-row"><span class="app-label">Control:</span><span>Variador de velocidad (VFD) para ajuste de estequiometría</span></div>
+          <div class="app-risk">⚠️ Riesgo: Golpe de ariete si válvula de cierre rápido — instalar amortiguador de pulsaciones.</div>
+        </div>
+      </div>
+      <div class="app-card">
+        <div class="app-header" style="background:linear-gradient(135deg,#4A148C,#6A1B9A);">
+          <div class="app-emoji">🔄</div>
+          <div><div class="app-name">Recirculación de reactor</div><div class="app-industry">Procesos continuos</div></div>
+        </div>
+        <div class="app-body">
+          <div class="app-row"><span class="app-label">Bomba:</span><span>Centrífuga en línea (inline) o sumergida</span></div>
+          <div class="app-row"><span class="app-label">Criterio:</span><span>Fluido caliente, pérdidas pequeñas, Q alto</span></div>
+          <div class="app-row"><span class="app-label">Riesgo:</span><span>Temperatura puede acercar P_v a P_succión</span></div>
+          <div class="app-risk">⚠️ Riesgo: Cavitación por alta temperatura del fluido. Verificar NPSH_D con P_v corregida por temperatura.</div>
+        </div>
+      </div>
+      <div class="app-card">
+        <div class="app-header" style="background:linear-gradient(135deg,#006064,#00838F);">
+          <div class="app-emoji">💧</div>
+          <div><div class="app-name">Tratamiento de agua</div><div class="app-industry">PTAP / PTAR</div></div>
+        </div>
+        <div class="app-body">
+          <div class="app-row"><span class="app-label">Bomba:</span><span>Centrífuga vertical de pozo profundo</span></div>
+          <div class="app-row"><span class="app-label">Criterio:</span><span>Alta confiabilidad, eficiencia energética, sólidos finos</span></div>
+          <div class="app-row"><span class="app-label">Ejemplo:</span><span>PTAR Cañaveralejo, Cali: 3.5 m³/s total instalado</span></div>
+          <div class="app-risk">⚠️ Riesgo: Desgaste abrasivo por sólidos en suspensión — impulsor con recubrimiento cerámico o de caucho.</div>
+        </div>
+      </div>
+      <div class="app-card">
+        <div class="app-header" style="background:linear-gradient(135deg,#B71C1C,#C62828);">
+          <div class="app-emoji">🍎</div>
+          <div><div class="app-name">Industria Alimentaria</div><div class="app-industry">Jugos / Lácteos / Cerveza</div></div>
+        </div>
+        <div class="app-body">
+          <div class="app-row"><span class="app-label">Bomba:</span><span>Lóbulos o tornillo helicoidal sanitaria</span></div>
+          <div class="app-row"><span class="app-label">Criterio:</span><span>Diseño CIP/SIP, EHEDG, FDA CFR 21, superficie lisa Ra &lt; 0.8 µm</span></div>
+          <div class="app-row"><span class="app-label">Material:</span><span>Acero inox. AISI 316L, juntas EPDM/PTFE</span></div>
+          <div class="app-risk">⚠️ Riesgo: Zonas muertas de flujo donde se acumulan bacterias. Diseño higiénico obligatorio.</div>
+        </div>
+      </div>
+      <div class="app-card">
+        <div class="app-header" style="background:linear-gradient(135deg,#1A237E,#283593);">
+          <div class="app-emoji">💊</div>
+          <div><div class="app-name">Industria Farmacéutica</div><div class="app-industry">APIs / Biotecnología</div></div>
+        </div>
+        <div class="app-body">
+          <div class="app-row"><span class="app-label">Bomba:</span><span>Peristáltica o centrífuga sanitaria con sello magnético</span></div>
+          <div class="app-row"><span class="app-label">Criterio:</span><span>Biocompatibilidad USP Clase VI, sin contaminación, trazabilidad</span></div>
+          <div class="app-row"><span class="app-label">Norma:</span><span>GMP (BPM), USP 661, 21 CFR</span></div>
+          <div class="app-risk">⚠️ Riesgo: Extracción de plastificantes de manguera peristáltica al fluido — validación de compatibilidad.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     §8 ABET
+════════════════════════════════════════════════════════ -->
+<section id="abet">
+  <div class="container">
+    <div class="section-header">
+      <div class="chip chip-navy">Sección 8</div>
+      <h2>Resultados de Aprendizaje ABET</h2>
+      <p>Competencias desarrolladas con el estudio de bombas, alineadas con los criterios ABET EC2000.</p>
+    </div>
+    <div class="abet-grid">
+      <div class="abet-card">
+        <div class="abet-code">ABET SO-1</div>
+        <div class="abet-title">Análisis de problemas de ingeniería</div>
+        <div class="abet-desc">Aplicar matemáticas, ciencias e ingeniería para analizar y caracterizar sistemas de bombeo.</div>
+        <ul class="abet-outcomes">
+          <li>Aplicar la ecuación de Bernoulli modificada a sistemas con bomba</li>
+          <li>Calcular H_sistema incluyendo pérdidas por fricción y accesorios</li>
+          <li>Determinar NPSH disponible en una instalación real</li>
+          <li>Interpretar curvas H-Q, η-Q y P-Q suministradas por el fabricante</li>
+        </ul>
+      </div>
+      <div class="abet-card" style="border-top-color:var(--amber);">
+        <div class="abet-code" style="background:var(--amber-l);color:#8a6000;">ABET SO-2</div>
+        <div class="abet-title">Diseño de soluciones de ingeniería</div>
+        <div class="abet-desc">Diseñar sistemas de bombeo que satisfagan necesidades específicas con restricciones reales.</div>
+        <ul class="abet-outcomes">
+          <li>Seleccionar tipo y tamaño de bomba según criterios técnicos y económicos</li>
+          <li>Diseñar la línea de succión para cumplir NPSH_D &gt; NPSH_R</li>
+          <li>Proponer configuraciones en serie/paralelo para rangos de operación ampliados</li>
+          <li>Aplicar leyes de semejanza para ajuste de velocidad (VFD)</li>
+        </ul>
+      </div>
+      <div class="abet-card" style="border-top-color:var(--green);">
+        <div class="abet-code" style="background:var(--green-l);color:var(--green);">ABET SO-5</div>
+        <div class="abet-title">Uso de herramientas modernas</div>
+        <div class="abet-desc">Emplear herramientas computacionales y de simulación para el análisis de fluidos.</div>
+        <ul class="abet-outcomes">
+          <li>Usar software de selección de bombas (KSB Select, Grundfos Product Center)</li>
+          <li>Interpretar simulaciones CFD de impulsores</li>
+          <li>Implementar curvas H-Q en hojas de cálculo para selección</li>
+          <li>Analizar datos de tendencias de vibración/temperatura (predictivo)</li>
+        </ul>
+      </div>
+      <div class="abet-card" style="border-top-color:var(--red);">
+        <div class="abet-code" style="background:var(--red-l);color:var(--red);">ABET SO-6</div>
+        <div class="abet-title">Responsabilidad profesional y ética</div>
+        <div class="abet-desc">Reconocer el impacto de las decisiones de ingeniería en la seguridad y el ambiente.</div>
+        <ul class="abet-outcomes">
+          <li>Identificar riesgos de cavitación y sus consecuencias en planta</li>
+          <li>Aplicar normativas de seguridad (ATEX, HAZOP) en selección de bombas</li>
+          <li>Evaluar el impacto energético y ambiental de la eficiencia de la bomba</li>
+          <li>Documentar criterios de selección para auditabilidad y trazabilidad</li>
+        </ul>
+      </div>
+      <div class="abet-card" style="border-top-color:#7B1FA2;">
+        <div class="abet-code" style="background:#F3E5F5;color:#4A148C;">ABET SO-3</div>
+        <div class="abet-title">Comunicación técnica efectiva</div>
+        <div class="abet-desc">Comunicar resultados de ingeniería con claridad técnica.</div>
+        <ul class="abet-outcomes">
+          <li>Elaborar especificación técnica (data sheet) de una bomba</li>
+          <li>Interpretar y presentar curvas características ante un equipo de ingeniería</li>
+          <li>Redactar un informe de selección con justificación técnica-económica</li>
+        </ul>
+      </div>
+      <div class="abet-card" style="border-top-color:#0277BD;">
+        <div class="abet-code" style="background:#E1F5FE;color:#01579B;">ABET SO-7</div>
+        <div class="abet-title">Aprendizaje autónomo continuo</div>
+        <div class="abet-desc">Reconocer la necesidad de actualización permanente en tecnologías de bombeo.</div>
+        <ul class="abet-outcomes">
+          <li>Consultar normas actualizadas: HI, ISO 9906, API 610, API 675</li>
+          <li>Evaluar nuevas tecnologías: bombas magnéticas, impulsores impresos en 3D</li>
+          <li>Conectar eficiencia de bombas con consumo energético global del proceso</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     §9 ACTIVIDADES
+════════════════════════════════════════════════════════ -->
+<section id="actividades">
+  <div class="container">
+    <div class="section-header">
+      <div class="chip chip-teal">Sección 9</div>
+      <h2>Actividades de Aprendizaje</h2>
+      <p>Ejercicios diseñados para consolidar comprensión a través de aplicación práctica.</p>
+    </div>
+    <div class="activity">
+      <div class="activity-tag">Actividad 1 · Cálculo de sistema</div>
+      <div class="activity-title">Diseño de línea de bombeo entre dos tanques</div>
+      <div class="activity-steps">
+        <p>Se requiere transportar 80 m³/h de agua a 25°C desde un tanque de almacenamiento (presión atmosférica, nivel = 2 m sobre el suelo) hasta un reactor presurizado a 2.5 bar(g) ubicado 18 m más alto. La tubería es de acero comercial DN100 (D_interno = 97.2 mm), L_total = 120 m, y hay 6 codos de 90°, 2 válvulas de compuerta abiertas y una válvula de retención.</p>
+        <ol style="margin-top:.8rem;">
+          <li>Calcule el caudal en m³/s y la velocidad media en la tubería [m/s].</li>
+          <li>Calcule el número de Reynolds y el factor de fricción de Darcy (diagrama de Moody o ecuación de Colebrook-White para ε = 0.046 mm).</li>
+          <li>Calcule la pérdida de carga total (tubería + accesorios con C_v de HI).</li>
+          <li>Determine H_sistema para al menos 5 valores de Q entre 40 y 120 m³/h y grafique la curva del sistema.</li>
+          <li>Usando las curvas del fabricante (proporcionadas en el laboratorio), encuentre el punto de operación.</li>
+          <li>Verifique si el NPSH_D es suficiente con z_s = 2.5 m y h_f,s = 1.2 m.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="activity" style="border-left-color:var(--amber);">
+      <div class="activity-tag" style="color:#8a6000;">Actividad 2 · Leyes de semejanza</div>
+      <div class="activity-title">Efecto del VFD (Variador de Frecuencia) en el consumo energético</div>
+      <div class="activity-steps">
+        <p>Una bomba opera a 1450 rpm con Q = 95 m³/h, H = 42 m, η = 78%, P_motor = 18.5 kW. Se instala un VFD para reducir el caudal a 70 m³/h, trabajando 6000 h/año. Costo energético: COP $500/kWh.</p>
+        <ol style="margin-top:.8rem;">
+          <li>Determine la nueva velocidad n₂ necesaria para operar a Q = 70 m³/h (asuma que el punto de operación se mueve sobre la curva de semejanza).</li>
+          <li>Calcule H₂ y P₂ a la nueva velocidad usando las leyes de afinidad.</li>
+          <li>Compare el ahorro energético anual en kWh y COP frente a la alternativa de estrangulamiento con válvula (bomba a 1450 rpm con válvula parcialmente cerrada).</li>
+          <li>Calcule el tiempo de retorno de la inversión del VFD (costo estimado: COP $8,000,000).</li>
+        </ol>
+      </div>
+    </div>
+    <div class="activity" style="border-left-color:var(--red);">
+      <div class="activity-tag" style="color:var(--red);">Actividad 3 · Caso industrial</div>
+      <div class="activity-title">Diagnóstico de cavitación en bomba de proceso</div>
+      <div class="activity-steps">
+        <p>En una planta de producción de ácido sulfúrico se reporta ruido tipo "cascajo" en la bomba de circulación de H₂SO₄ al 98% (ρ = 1835 kg/m³, μ = 25 cP, T_operación = 60°C, P_v ≈ 0.02 kPa). La bomba tiene NPSH_R = 3.2 m. La línea de succión tiene z_s = −1.5 m (bomba sobre el tanque) y pérdidas estimadas en 1.8 m.</p>
+        <ol style="margin-top:.8rem;">
+          <li>Calcule el NPSH_D de la instalación actual.</li>
+          <li>¿Se está produciendo cavitación? Justifique con criterio cuantitativo.</li>
+          <li>Proponga tres medidas correctivas ordenadas por costo de implementación.</li>
+          <li>¿Cómo cambiaría el análisis si la temperatura del ácido sube a 80°C?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     §10 AUTOEVALUACIÓN
+════════════════════════════════════════════════════════ -->
+<section id="quiz">
+  <div class="container">
+    <div class="section-header">
+      <div class="chip chip-amber">Sección 10</div>
+      <h2>Autoevaluación Rápida</h2>
+      <p>Verifica tu comprensión antes del examen. Selecciona la respuesta y recibe retroalimentación inmediata.</p>
+    </div>
+
+    <div id="quiz-container">
+      <!-- Q1 -->
+      <div class="quiz-q" data-q="1">
+        <div class="quiz-q-text">1. Una bomba centrífuga opera con Q = 50 m³/h y H = 35 m, bombeando agua (ρ = 1000 kg/m³) con eficiencia total η = 75%. ¿Cuál es la potencia al freno (P_f) requerida?</div>
+        <ul class="quiz-opts">
+          <li class="quiz-opt" onclick="checkAnswer(this,'wrong',1)"><span class="opt-letter">A</span> 3.21 kW</li>
+          <li class="quiz-opt" onclick="checkAnswer(this,'correct',1)"><span class="opt-letter">B</span> 6.42 kW</li>
+          <li class="quiz-opt" onclick="checkAnswer(this,'wrong',1)"><span class="opt-letter">C</span> 8.56 kW</li>
+          <li class="quiz-opt" onclick="checkAnswer(this,'wrong',1)"><span class="opt-letter">D</span> 4.81 kW</li>
+        </ul>
+        <div class="quiz-feedback" id="fb-1">
+          ✅ <strong>Correcto.</strong> P_h = ρgQH = 1000×9.81×(50/3600)×35 = 4,813 W = 4.81 kW (útil). P_f = P_h/η = 4.81/0.75 = <strong>6.42 kW</strong>. La eficiencia siempre reduce el denominador, aumentando la potencia requerida al motor.
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="quiz-q" data-q="2">
+        <div class="quiz-q-text">2. ¿Qué ocurre con el punto de operación de una bomba centrífuga cuando se cierra parcialmente la válvula de descarga?</div>
+        <ul class="quiz-opts">
+          <li class="quiz-opt" onclick="checkAnswer(this,'wrong',2)"><span class="opt-letter">A</span> El caudal Q aumenta y la altura H disminuye</li>
+          <li class="quiz-opt" onclick="checkAnswer(this,'correct',2)"><span class="opt-letter">B</span> El caudal Q disminuye y la altura H entregada por la bomba aumenta</li>
+          <li class="quiz-opt" onclick="checkAnswer(this,'wrong',2)"><span class="opt-letter">C</span> Tanto Q como H aumentan simultáneamente</li>
+          <li class="quiz-opt" onclick="checkAnswer(this,'wrong',2)"><span class="opt-letter">D</span> La eficiencia siempre mejora al cerrar la válvula</li>
+        </ul>
+        <div class="quiz-feedback" id="fb-2">
+          ✅ <strong>Correcto.</strong> Cerrar la válvula aumenta la resistencia del sistema (K·Q² crece para cualquier Q). La curva del sistema se hace más empinada. El nuevo punto de intersección con la curva H-Q de la bomba tiene <strong>menor Q y mayor H</strong>. La eficiencia generalmente baja al alejarse del BEP.
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="quiz-q" data-q="3">
+        <div class="quiz-q-text">3. La cavitación en una bomba centrífuga se produce cuando:</div>
+        <ul class="quiz-opts">
+          <li class="quiz-opt" onclick="checkAnswer(this,'wrong',3)"><span class="opt-letter">A</span> El caudal supera el valor del BEP en más de un 30%</li>
+          <li class="quiz-opt" onclick="checkAnswer(this,'wrong',3)"><span class="opt-letter">B</span> La presión de descarga supera la presión de diseño del impulsor</li>
+          <li class="quiz-opt" onclick="checkAnswer(this,'correct',3)"><span class="opt-letter">C</span> La presión local en la entrada del impulsor cae por debajo de la presión de vapor del líquido</li>
+          <li class="quiz-opt" onclick="checkAnswer(this,'wrong',3)"><span class="opt-letter">D</span> La velocidad periférica del impulsor supera la velocidad del sonido en el líquido</li>
+        </ul>
+        <div class="quiz-feedback" id="fb-3">
+          ✅ <strong>Correcto.</strong> La cavitación es un fenómeno de cambio de fase: cuando P_local &lt; P_vapor del líquido, este vaporiza instantáneamente. El parámetro preventivo es el NPSH: debe cumplirse NPSH_D &gt; NPSH_R + margen de seguridad (mínimo 0.5 m, recomendado 1.0 m).
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="quiz-q" data-q="4">
+        <div class="quiz-q-text">4. Una bomba opera a 1500 rpm con Q₁ = 80 m³/h y H₁ = 40 m. Si se reduce la velocidad a 1200 rpm (usando un VFD), ¿cuál será la nueva altura H₂ aproximada?</div>
+        <ul class="quiz-opts">
+          <li class="quiz-opt" onclick="checkAnswer(this,'wrong',4)"><span class="opt-letter">A</span> 32 m (reducción lineal con la velocidad)</li>
+          <li class="quiz-opt" onclick="checkAnswer(this,'correct',4)"><span class="opt-letter">B</span> 25.6 m (ley de afinidad: H ∝ n²)</li>
+          <li class="quiz-opt" onclick="checkAnswer(this,'wrong',4)"><span class="opt-letter">C</span> 20.5 m (ley de afinidad: H ∝ n³)</li>
+          <li class="quiz-opt" onclick="checkAnswer(this,'wrong',4)"><span class="opt-letter">D</span> 40 m (la altura no cambia con la velocidad)</li>
+        </ul>
+        <div class="quiz-feedback" id="fb-4">
+          ✅ <strong>Correcto.</strong> Ley de afinidad: H₂ = H₁ × (n₂/n₁)² = 40 × (1200/1500)² = 40 × (0.8)² = 40 × 0.64 = <strong>25.6 m</strong>. La potencia se reduciría a P₂ = P₁ × (1200/1500)³ = P₁ × 0.512 (ahorro del 48.8%!).
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="quiz-q" data-q="5">
+        <div class="quiz-q-text">5. Para bombear aceite de silicona con viscosidad de 500 cSt a caudal moderado de 15 m³/h y presión de descarga de 8 bar(g), ¿qué tipo de bomba es más adecuada?</div>
+        <ul class="quiz-opts">
+          <li class="quiz-opt" onclick="checkAnswer(this,'wrong',5)"><span class="opt-letter">A</span> Centrífuga radial estándar</li>
+          <li class="quiz-opt" onclick="checkAnswer(this,'correct',5)"><span class="opt-letter">B</span> Bomba de engranajes de lóbulos externos</li>
+          <li class="quiz-opt" onclick="checkAnswer(this,'wrong',5)"><span class="opt-letter">C</span> Bomba axial de hélice</li>
+          <li class="quiz-opt" onclick="checkAnswer(this,'wrong',5)"><span class="opt-letter">D</span> Eyector de vapor</li>
+        </ul>
+        <div class="quiz-feedback" id="fb-5">
+          ✅ <strong>Correcto.</strong> Con μ = 500 cSt, la bomba centrífuga vería una degradación severa de sus curvas (eficiencia < 40%). La bomba de engranajes es la elección correcta: desplazamiento positivo, maneja viscosidades hasta 1,000,000 cSt, presión hasta 200 bar, y el caudal es prácticamente independiente de la presión.
+        </div>
+      </div>
+    </div>
+
+    <div class="quiz-score-bar" style="margin-top:2rem;">
+      <div class="quiz-score-val" id="quiz-score">0/5</div>
+      <div style="color:rgba(255,255,255,.7);font-size:.9rem;margin-top:.4rem;">Respuestas correctas</div>
+      <button class="btn btn-primary btn-sm" style="margin-top:1rem;" onclick="resetQuiz()">🔄 Reiniciar quiz</button>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     §11 RECURSOS
+════════════════════════════════════════════════════════ -->
+<section id="recursos">
+  <div class="container">
+    <div class="section-header">
+      <div class="chip chip-teal">Sección 11</div>
+      <h2>Recursos Multimedia y Referencias</h2>
+      <p>Videos, simuladores y herramientas digitales recomendadas para el estudio autónomo.</p>
+    </div>
+    <div class="grid-2" style="gap:2.5rem;">
+      <div>
+        <h3 style="margin-bottom:1rem;">📹 Videos tutoriales recomendados</h3>
+        <a href="https://www.youtube.com/watch?v=jG6xwMWzMsE" target="_blank" class="resource-card">
+          <div class="resource-icon">▶️</div>
+          <div><div class="resource-title">Cómo funciona una bomba centrífuga</div><div class="resource-desc">Inna Petuhov — 3D animación del mecanismo interno. Excelente para visualizar el flujo en el impulsor.</div></div>
+        </a>
+        <a href="https://www.youtube.com/watch?v=Ag7TAQN_h_I" target="_blank" class="resource-card">
+          <div class="resource-icon">▶️</div>
+          <div><div class="resource-title">Cavitación explicada — causas y prevención</div><div class="resource-desc">Grundfos Academy — Explicación paso a paso del NPSH y cavitación en operaciones industriales.</div></div>
+        </a>
+        <a href="https://www.youtube.com/watch?v=Bs3OJHADr8M" target="_blank" class="resource-card">
+          <div class="resource-icon">▶️</div>
+          <div><div class="resource-title">Curvas de bomba centrífuga — interpretación</div><div class="resource-desc">Engineering Mindset — Cómo leer e interpretar curvas H-Q, eficiencia y NPSH del fabricante.</div></div>
+        </a>
+        <a href="https://www.youtube.com/watch?v=v5SBrOjFqow" target="_blank" class="resource-card">
+          <div class="resource-icon">▶️</div>
+          <div><div class="resource-title">Leyes de semejanza y VFD en bombas</div><div class="resource-desc">Pump School — Cálculo de ahorro energético con variador de frecuencia usando leyes de afinidad.</div></div>
+        </a>
+
+        <h3 style="margin-top:1.8rem;margin-bottom:1rem;">🔧 Herramientas digitales</h3>
+        <a href="https://product.grundfos.com/" target="_blank" class="resource-card">
+          <div class="resource-icon">⚙️</div>
+          <div><div class="resource-title">Grundfos Product Center</div><div class="resource-desc">Selección interactiva de bombas con curvas H-Q, eficiencia y NPSH descargables.</div></div>
+        </a>
+        <a href="https://www.ksb.com/en-global/products/pumps" target="_blank" class="resource-card">
+          <div class="resource-icon">🔍</div>
+          <div><div class="resource-title">KSB Select — Software de selección</div><div class="resource-desc">Plataforma profesional de selección, descarga de curvas y generación de especificación técnica.</div></div>
+        </a>
+      </div>
+      <div>
+        <h3 style="margin-bottom:1rem;">📚 Normas y estándares de referencia</h3>
+        <div class="card">
+          <div class="card-body" style="padding:1.2rem;">
+            <div style="margin-bottom:.8rem;"><span style="font-family:var(--font-mono);color:var(--teal-d);font-weight:700;">ISO 9906:2012</span> — Pumps. Hydraulic performance acceptance tests. Grades 1S, 1, 2 y 3. Estándar internacional para verificar el desempeño hidráulico de bombas.</div>
+            <div style="margin-bottom:.8rem;"><span style="font-family:var(--font-mono);color:var(--teal-d);font-weight:700;">API 610 / ISO 13709</span> — Centrifugal Pumps for Petroleum, Petrochemical and Natural Gas Industries. Requerimientos para bombas en refinerías y petroquímica.</div>
+            <div style="margin-bottom:.8rem;"><span style="font-family:var(--font-mono);color:var(--teal-d);font-weight:700;">API 675</span> — Positive Displacement Pumps—Controlled Volume for Petroleum, Chemical, and Gas Industry Services. Para bombas dosificadoras.</div>
+            <div style="margin-bottom:.8rem;"><span style="font-family:var(--font-mono);color:var(--teal-d);font-weight:700;">HI ANSI/HI 9.6.3</span> — Rotodynamic Pumps — Guideline for Allowable Operating Region. Define el BEP y el rango permitido de operación.</div>
+            <div><span style="font-family:var(--font-mono);color:var(--teal-d);font-weight:700;">EHEDG Doc. 17</span> — Hygienic Design of Pumps, Homogenisers and Dampening Devices. Para industria alimentaria y farmacéutica.</div>
+          </div>
+        </div>
+        <h3 style="margin-top:1.8rem;margin-bottom:1rem;">📖 Bibliografía principal del curso</h3>
+        <div class="card">
+          <div class="card-body" style="padding:1.2rem;">
+            <div class="ref-item"><span class="ref-num">[1]</span><span class="ref-authors">White, F.M. </span><span class="ref-title">Fluid Mechanics</span><span class="ref-source">, 8ª ed., McGraw-Hill, 2016. Cap. 11: Turbomachinery.</span></div>
+            <div class="ref-item"><span class="ref-num">[2]</span><span class="ref-authors">Munson, B.R. et al. </span><span class="ref-title">Fundamentals of Fluid Mechanics</span><span class="ref-source">, 8ª ed., Wiley, 2016. Cap. 12.</span></div>
+            <div class="ref-item"><span class="ref-num">[3]</span><span class="ref-authors">Karassik, I.J. et al. </span><span class="ref-title">Pump Handbook</span><span class="ref-source">, 4ª ed., McGraw-Hill, 2008. Referencia profesional completa.</span></div>
+            <div class="ref-item"><span class="ref-num">[4]</span><span class="ref-authors">Gülich, J.F. </span><span class="ref-title">Centrifugal Pumps</span><span class="ref-source">, 3ª ed., Springer, 2014. Tratamiento matemático profundo.</span></div>
+            <div class="ref-item"><span class="ref-num">[5]</span><span class="ref-authors">Perry, R.H. & Green, D.W. </span><span class="ref-title">Chemical Engineers' Handbook</span><span class="ref-source">, 9ª ed., McGraw-Hill, 2019. Sección 6: Fluid and Particle Dynamics.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     §12 CONCLUSIONES
+════════════════════════════════════════════════════════ -->
+<section id="conclusiones" style="background:var(--navy);color:rgba(255,255,255,.85);">
+  <div class="container">
+    <div class="section-header">
+      <div class="chip" style="background:rgba(0,191,165,.2);color:var(--teal);">Conclusiones</div>
+      <h2 style="color:var(--white);">Ideas fundamentales del tema</h2>
+      <p style="color:rgba(255,255,255,.6);">Lo que todo ingeniero químico debe dominar sobre sistemas de bombeo.</p>
+    </div>
+    <div class="grid-3">
+      <div style="background:rgba(255,255,255,.06);border-radius:var(--radius-lg);padding:1.5rem;border:1px solid rgba(255,255,255,.1);">
+        <div style="font-size:2rem;margin-bottom:.8rem;">⚡</div>
+        <h3 style="color:var(--teal);margin-bottom:.6rem;">Energía y eficiencia</h3>
+        <p style="font-size:.9rem;color:rgba(255,255,255,.75);">Las bombas son el mayor consumidor eléctrico en plantas químicas (20–30% del consumo total). La selección en el BEP y el uso de VFDs son las intervenciones de mayor impacto en eficiencia energética.</p>
+      </div>
+      <div style="background:rgba(255,255,255,.06);border-radius:var(--radius-lg);padding:1.5rem;border:1px solid rgba(255,255,255,.1);">
+        <div style="font-size:2rem;margin-bottom:.8rem;">🎯</div>
+        <h3 style="color:var(--teal);margin-bottom:.6rem;">El punto de operación</h3>
+        <p style="font-size:.9rem;color:rgba(255,255,255,.75);">Nunca lo fija la bomba sola: es la intersección de la curva de la bomba con la curva del sistema. Entender ambas curvas es la competencia central del ingeniero en diseño de sistemas de bombeo.</p>
+      </div>
+      <div style="background:rgba(255,255,255,.06);border-radius:var(--radius-lg);padding:1.5rem;border:1px solid rgba(255,255,255,.1);">
+        <div style="font-size:2rem;margin-bottom:.8rem;">⚠️</div>
+        <h3 style="color:var(--teal);margin-bottom:.6rem;">Cavitación = enemigo #1</h3>
+        <p style="font-size:.9rem;color:rgba(255,255,255,.75);">Es silenciosa al inicio y destructiva a largo plazo. El NPSH debe verificarse en el diseño y recalcularse ante cualquier cambio de temperatura, caudal o configuración de la línea de succión.</p>
+      </div>
+      <div style="background:rgba(255,255,255,.06);border-radius:var(--radius-lg);padding:1.5rem;border:1px solid rgba(255,255,255,.1);">
+        <div style="font-size:2rem;margin-bottom:.8rem;">🔬</div>
+        <h3 style="color:var(--teal);margin-bottom:.6rem;">El fluido manda</h3>
+        <p style="font-size:.9rem;color:rgba(255,255,255,.75);">Viscosidad, temperatura, corrosividad, contenido de sólidos y biocompatibilidad definen el tipo de bomba antes de evaluar condiciones hidráulicas. No existe una bomba "universal" para todos los fluidos de proceso.</p>
+      </div>
+      <div style="background:rgba(255,255,255,.06);border-radius:var(--radius-lg);padding:1.5rem;border:1px solid rgba(255,255,255,.1);">
+        <div style="font-size:2rem;margin-bottom:.8rem;">📏</div>
+        <h3 style="color:var(--teal);margin-bottom:.6rem;">Las leyes de semejanza</h3>
+        <p style="font-size:.9rem;color:rgba(255,255,255,.75);">Q∝n, H∝n², P∝n³ son las relaciones más potentes del diseño de bombas. Explicar que reducir la velocidad al 80% reduce la potencia al 51% es un argumento de peso en proyectos de eficiencia energética industrial.</p>
+      </div>
+      <div style="background:rgba(255,255,255,.06);border-radius:var(--radius-lg);padding:1.5rem;border:1px solid rgba(255,255,255,.1);">
+        <div style="font-size:2rem;margin-bottom:.8rem;">📋</div>
+        <h3 style="color:var(--teal);margin-bottom:.6rem;">Normativa y seguridad</h3>
+        <p style="font-size:.9rem;color:rgba(255,255,255,.75);">ISO 9906, API 610, HI son el lenguaje de la industria. El ingeniero que domina normas comunica con proveedores, auditores y clientes con autoridad técnica. HAZOP y ATEX son obligatorios en fluidos peligrosos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h3>Mecánica de Fluidos en Procesos Químicos</h3>
+        <p>Recurso educativo desarrollado para el curso 740032C de la Escuela de Ingeniería Química, Universidad del Valle. Contenido alineado con estándares ABET y enfoque industrial en ingeniería química de proceso.</p>
+        <p style="margin-top:1rem;font-size:.82rem;">© 2025 · Dr. Ing. José Antonio Lara Ramos M.Sc. · Escuela de Ingeniería Química · <span class="teal">Universidad del Valle</span></p>
+      </div>
+      <div class="footer-col">
+        <h4>Secciones</h4>
+        <ul>
+          <li><a href="#definicion">Definición de bomba</a></li>
+          <li><a href="#clasificacion">Clasificación</a></li>
+          <li><a href="#parametros">Parámetros operativos</a></li>
+          <li><a href="#cavitacion">Cavitación y NPSH</a></li>
+          <li><a href="#curvas">Curvas características</a></li>
+          <li><a href="#seleccion">Selección industrial</a></li>
+          <li><a href="#aplicaciones">Aplicaciones en planta</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Recursos</h4>
+        <ul>
+          <li><a href="#abet">Resultados ABET</a></li>
+          <li><a href="#actividades">Actividades</a></li>
+          <li><a href="#quiz">Autoevaluación</a></li>
+          <li><a href="#recursos">Videos y normas</a></li>
+          <li><a href="#conclusiones">Conclusiones</a></li>
+          <li><a href="https://www.univalle.edu.co" target="_blank">Universidad del Valle ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>740032C · Mecánica de Fluidos en Procesos Químicos · <span class="teal">Ingeniería Química UniValle</span></span>
+      <span>Plotly.js · IBM Plex Sans · Playfair Display</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════════ -->
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   MINI CHART ENGINE — Zero dependencies, pure Canvas 2D
+   Replaces Plotly entirely. API: ChartEngine.draw(canvasId, config)
+═══════════════════════════════════════════════════════════ */
+const CE = (() => {
+  const COLORS = {
+    teal:'#00BFA5', amber:'#FFB300', red:'#E53935',
+    indigo:'#4338CA', orange:'#EA580C', navy:'#0B1F36',
+    gray:'#90A4AE', green:'#2E7D32', purple:'#6D28D9',
+    teal2:'#00897B', bg:'#FFFFFF', grid:'#ECEFF1', text:'#37474F'
+  };
+  const FONT = "13px 'IBM Plex Sans',system-ui,sans-serif";
+  const FONT_SM = "11px 'IBM Plex Sans',system-ui,sans-serif";
+  const FONT_BOLD = "bold 12px 'IBM Plex Sans',system-ui,sans-serif";
+
+  /* ── helpers ─────────────────────────────────────────── */
+  function pad(w,h){ return {l:62,r:24,t:44,b:52}; }
+
+  function mapX(v,mn,mx,pl,pr,w){ return pl + (v-mn)/(mx-mn)*(w-pl-pr); }
+  function mapY(v,mn,mx,pt,pb,h){ return h-pb - (v-mn)/(mx-mn)*(h-pt-pb); }
+
+  function autoRange(data, pad=0.08){
+    let mn=Infinity,mx=-Infinity;
+    data.forEach(s=>{ if(s.y) s.y.forEach(v=>{ if(v!=null){mn=Math.min(mn,v);mx=Math.max(mx,v);} }); });
+    if(mn===Infinity){mn=0;mx=1;}
+    if(mn===mx){mn=mn*0.9;mx=mx*1.1;}
+    const range=mx-mn; return [mn-range*pad, mx+range*pad];
+  }
+  function autoRangeX(data, pad=0.02){
+    let mn=Infinity,mx=-Infinity;
+    data.forEach(s=>{ if(s.x) s.x.forEach(v=>{ if(v!=null){mn=Math.min(mn,v);mx=Math.max(mx,v);} }); });
+    if(mn===Infinity){mn=0;mx=100;}
+    const range=mx-mn; return [mn-range*pad, mx+range*pad];
+  }
+
+  function niceStep(range, n=6){
+    const rough=range/n;
+    const mag=Math.pow(10,Math.floor(Math.log10(rough)));
+    const frac=rough/mag;
+    const nice=frac<1.5?1:frac<3?2:frac<7?5:10;
+    return nice*mag;
+  }
+
+  function drawGrid(ctx, xTicks, yTicks, p, w, h, xmn, xmx, ymn, ymx){
+    ctx.strokeStyle=COLORS.grid; ctx.lineWidth=1;
+    xTicks.forEach(v=>{
+      const x=mapX(v,xmn,xmx,p.l,p.r,w);
+      ctx.beginPath(); ctx.moveTo(x,p.t); ctx.lineTo(x,h-p.b); ctx.stroke();
+    });
+    yTicks.forEach(v=>{
+      const y=mapY(v,ymn,ymx,p.t,p.b,h);
+      ctx.beginPath(); ctx.moveTo(p.l,y); ctx.lineTo(w-p.r,y); ctx.stroke();
+    });
+  }
+
+  function drawAxes(ctx, xTicks, yTicks, p, w, h, xmn, xmx, ymn, ymx, xLabel, yLabel, y2Ticks, y2mn, y2mx, y2Label){
+    ctx.strokeStyle=COLORS.text; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(p.l,p.t); ctx.lineTo(p.l,h-p.b); ctx.lineTo(w-p.r,h-p.b); ctx.stroke();
+
+    ctx.fillStyle=COLORS.text; ctx.textAlign='center';
+    ctx.font=FONT_SM;
+    xTicks.forEach(v=>{
+      const x=mapX(v,xmn,xmx,p.l,p.r,w);
+      ctx.fillText(v%1===0?v:v.toFixed(1), x, h-p.b+16);
+    });
+    ctx.textAlign='right';
+    yTicks.forEach(v=>{
+      const y=mapY(v,ymn,ymx,p.t,p.b,h);
+      ctx.fillText(v%1===0?v:v.toFixed(1), p.l-6, y+4);
+    });
+
+    // Axis labels
+    ctx.font=FONT_BOLD; ctx.textAlign='center';
+    ctx.fillText(xLabel, p.l+(w-p.l-p.r)/2, h-6);
+    ctx.save(); ctx.translate(14, p.t+(h-p.t-p.b)/2); ctx.rotate(-Math.PI/2);
+    ctx.fillText(yLabel, 0, 0); ctx.restore();
+
+    // Y2 axis
+    if(y2Ticks && y2mn!=null){
+      ctx.textAlign='left'; ctx.font=FONT_SM;
+      y2Ticks.forEach(v=>{
+        const y=mapY(v,y2mn,y2mx,p.t,p.b,h);
+        ctx.fillText(v%1===0?v:v.toFixed(1), w-p.r+4, y+4);
+      });
+      ctx.font=FONT_BOLD; ctx.save();
+      ctx.translate(w-8, p.t+(h-p.t-p.b)/2); ctx.rotate(Math.PI/2);
+      ctx.textAlign='center'; ctx.fillText(y2Label, 0, 0); ctx.restore();
+    }
+  }
+
+  function makeTicks(mn,mx,step){
+    const ticks=[];
+    let v=Math.ceil(mn/step)*step;
+    while(v<=mx+step*0.01){ ticks.push(parseFloat(v.toFixed(10))); v+=step; }
+    return ticks;
+  }
+
+  function drawSeries(ctx, s, xmn, xmx, ymn, ymx, p, w, h, usedY2=false, y2mn, y2mx){
+    if(!s.x||!s.y) return;
+    const curYmn = usedY2 ? y2mn : ymn;
+    const curYmx = usedY2 ? y2mx : ymx;
+    const color = COLORS[s.color] || s.color || COLORS.teal;
+    const lw = s.lineWidth || 2.5;
+    const dash = s.dash==='dash'?[8,5]:s.dash==='dot'?[3,4]:[];
+
+    if(s.fill){
+      ctx.beginPath();
+      ctx.moveTo(mapX(s.x[0],xmn,xmx,p.l,p.r,w), h-p.b);
+      s.x.forEach((xv,i)=>{
+        const yv=s.y[i]; if(yv==null) return;
+        ctx.lineTo(mapX(xv,xmn,xmx,p.l,p.r,w), mapY(yv,curYmn,curYmx,p.t,p.b,h));
+      });
+      ctx.lineTo(mapX(s.x[s.x.length-1],xmn,xmx,p.l,p.r,w), h-p.b);
+      ctx.closePath();
+      ctx.fillStyle=s.fillColor||(color+'18');
+      ctx.fill();
+    }
+
+    // Line
+    if(s.mode!=='markers'){
+      ctx.beginPath(); ctx.setLineDash(dash); ctx.lineWidth=lw; ctx.strokeStyle=color;
+      let first=true;
+      s.x.forEach((xv,i)=>{
+        const yv=s.y[i]; if(yv==null){first=true;return;}
+        const cx2=mapX(xv,xmn,xmx,p.l,p.r,w);
+        const cy2=mapY(yv,curYmn,curYmx,p.t,p.b,h);
+        first?(ctx.moveTo(cx2,cy2)):(ctx.lineTo(cx2,cy2)); first=false;
+      });
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+
+    // Markers
+    if(s.mode==='markers'||s.mode==='lines+markers'){
+      s.x.forEach((xv,i)=>{
+        const yv=s.y[i]; if(yv==null) return;
+        const cx2=mapX(xv,xmn,xmx,p.l,p.r,w);
+        const cy2=mapY(yv,curYmn,curYmx,p.t,p.b,h);
+        const sz=s.markerSize||10;
+        ctx.beginPath();
+        if(s.markerSymbol==='star'){ drawStar(ctx,cx2,cy2,sz); }
+        else if(s.markerSymbol==='diamond'){ drawDiamond(ctx,cx2,cy2,sz); }
+        else { ctx.arc(cx2,cy2,sz/2,0,Math.PI*2); }
+        ctx.fillStyle=COLORS[s.markerColor]||s.markerColor||color;
+        ctx.fill();
+        ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke();
+      });
+    }
+  }
+
+  function drawStar(ctx,cx,cy,sz){
+    const r1=sz/2, r2=sz/4, n=5;
+    ctx.beginPath();
+    for(let i=0;i<n*2;i++){
+      const r=i%2===0?r1:r2, a=i*Math.PI/n - Math.PI/2;
+      i===0?ctx.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a))
+           :ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));
+    }
+    ctx.closePath();
+  }
+  function drawDiamond(ctx,cx,cy,sz){
+    ctx.beginPath();
+    ctx.moveTo(cx,cy-sz/2); ctx.lineTo(cx+sz/2,cy); ctx.lineTo(cx,cy+sz/2); ctx.lineTo(cx-sz/2,cy); ctx.closePath();
+  }
+
+  function drawLegend(ctx, series, w, p){
+    let lx=p.l+10; const ly=p.t-22;
+    ctx.font=FONT_SM;
+    series.forEach(s=>{
+      if(!s.name||s.name==='_') return;
+      const color=COLORS[s.color]||s.color||COLORS.teal;
+      ctx.strokeStyle=color; ctx.lineWidth=2.5; ctx.setLineDash(s.dash==='dash'?[6,4]:s.dash==='dot'?[3,3]:[]);
+      ctx.beginPath(); ctx.moveTo(lx,ly+5); ctx.lineTo(lx+20,ly+5); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle=COLORS.text; ctx.textAlign='left';
+      ctx.fillText(s.name, lx+24, ly+9);
+      lx+=ctx.measureText(s.name).width+48;
+    });
+  }
+
+  function drawTitle(ctx, title, w, p){
+    ctx.fillStyle=COLORS.navy; ctx.font=`bold 13px 'IBM Plex Sans',system-ui,sans-serif`;
+    ctx.textAlign='center'; ctx.fillText(title, w/2, 20);
+  }
+
+  function drawAnnotations(ctx, annotations, xmn, xmx, ymn, ymx, p, w, h){
+    if(!annotations) return;
+    annotations.forEach(a=>{
+      const ax=mapX(a.x,xmn,xmx,p.l,p.r,w);
+      const ay=mapY(a.y,ymn,ymx,p.t,p.b,h);
+      ctx.fillStyle=a.color||COLORS.red;
+      ctx.font=`${a.size||11}px 'IBM Plex Sans',system-ui,sans-serif`;
+      ctx.textAlign='center';
+      (a.text||'').split('<br>').forEach((line,i)=>{ ctx.fillText(line, ax+(a.dx||0), ay+(a.dy||0)+i*14); });
+    });
+  }
+
+  /* ── Public draw API ──────────────────────────────────── */
+  function draw(id, config){
+    const canvas = document.getElementById(id);
+    if(!canvas){ console.warn('Canvas not found:', id); return; }
+    // Set canvas size from parent
+    canvas.width  = canvas.parentElement.offsetWidth  || 600;
+    canvas.height = config.height || 340;
+    const w=canvas.width, h=canvas.height;
+    const ctx=canvas.getContext('2d');
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle=COLORS.bg; ctx.fillRect(0,0,w,h);
+
+    const series = config.series || [];
+    const p = pad(w,h);
+
+    // Ranges
+    const [xmn,xmx] = config.xRange || autoRangeX(series);
+    const mainSeries = series.filter(s=>!s.yAxis||s.yAxis!=='y2');
+    const y2Series   = series.filter(s=>s.yAxis==='y2');
+    const [ymn,ymx]  = config.yRange || autoRange(mainSeries);
+    const [y2mn,y2mx]= y2Series.length ? (config.y2Range||autoRange(y2Series)) : [null,null];
+
+    // Ticks
+    const xStep = niceStep(xmx-xmn,7);
+    const yStep = niceStep(ymx-ymn,6);
+    const xTicks = makeTicks(xmn,xmx,xStep).filter(v=>v>=xmn&&v<=xmx);
+    const yTicks  = makeTicks(ymn,ymx,yStep).filter(v=>v>=ymn&&v<=ymx);
+    const y2Ticks = y2Series.length&&y2mn!=null ? makeTicks(y2mn,y2mx,niceStep(y2mx-y2mn,5)).filter(v=>v>=y2mn&&v<=y2mx) : null;
+
+    // Draw
+    drawGrid(ctx,xTicks,yTicks,p,w,h,xmn,xmx,ymn,ymx);
+    series.forEach(s=>drawSeries(ctx,s,xmn,xmx,ymn,ymx,p,w,h,s.yAxis==='y2',y2mn,y2mx));
+    drawAxes(ctx,xTicks,yTicks,p,w,h,xmn,xmx,ymn,ymx,config.xLabel||'',config.yLabel||'',y2Ticks,y2mn,y2mx,config.y2Label||'');
+    drawTitle(ctx,config.title||'',w,p);
+    drawLegend(ctx,series,w,p);
+    drawAnnotations(ctx,config.annotations,xmn,xmx,ymn,ymx,p,w,h);
+
+    // Clip to plot area
+    // (already handled by mapX/mapY, no need to clip explicitly)
+  }
+
+  return { draw };
+})();
+
+/* ═══ Progress bar & scroll ═════════════════════════════ */
+window.addEventListener('scroll', () => {
+  const doc = document.documentElement;
+  const scrolled = (doc.scrollTop + doc.clientHeight) / doc.scrollHeight * 100;
+  document.getElementById('progress-bar').style.width = scrolled + '%';
+  document.getElementById('back-top').classList.toggle('visible', doc.scrollTop > 400);
+  const sections = document.querySelectorAll('section[id]');
+  let current = '';
+  sections.forEach(s => {
+    if (doc.scrollTop >= s.offsetTop - 120) current = s.id;
+  });
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#'+current);
+  });
+});
+
+/* ═══ Tab switching ════════════════════════════════════ */
+function switchTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+/* ═══ Quiz ═════════════════════════════════════════════ */
+let quizScore = 0;
+let answered = {};
+function checkAnswer(el, result, qNum) {
+  if (answered[qNum]) return;
+  answered[qNum] = true;
+  const opts = el.parentElement.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.style.pointerEvents='none');
+  el.classList.add(result);
+  const letters=['A','B','C','D'];
+  opts.forEach((o,i) => { o.querySelector('.opt-letter').textContent = letters[i]; });
+  el.querySelector('.opt-letter').textContent = result==='correct'?'✓':'✗';
+  if (result === 'correct') quizScore++;
+  const fb = document.getElementById('fb-'+qNum);
+  fb.style.display = 'block';
+  fb.style.background = result==='correct'?'var(--green-l)':'var(--red-l)';
+  fb.style.color = result==='correct'?'var(--green)':'var(--red)';
+  fb.style.padding = '.7rem 1rem'; fb.style.borderRadius='6px';
+  document.getElementById('quiz-score').textContent = quizScore+'/5';
+}
+function resetQuiz(){location.reload();}
+
+/* ═══ NPSH ══════════════════════════════════════════════ */
+function getPv(T){ return Math.exp(23.196-3816.4/(T+227))*0.1333; }
+function updateNPSH() {
+  const T=+document.getElementById('sl-temp').value;
+  const zs=+document.getElementById('sl-zs').value;
+  const hf=+document.getElementById('sl-hf').value;
+  const npshr=+document.getElementById('sl-npshr').value;
+  document.getElementById('val-temp').textContent=T+' °C';
+  document.getElementById('val-zs').textContent=zs.toFixed(1)+' m';
+  document.getElementById('val-hf').textContent=hf.toFixed(1)+' m';
+  document.getElementById('val-npshr').textContent=npshr.toFixed(1)+' m';
+  const Pv=getPv(T); const Patm=101.325;
+  const nphsd=(Patm-Pv)*1000/(1000*9.81)-zs-hf;
+  document.getElementById('txt-nphsd').textContent=nphsd.toFixed(2)+' m';
+  document.getElementById('txt-nphsr').textContent=npshr.toFixed(1)+' m';
+  const maxVal=Math.max(nphsd,npshr)*1.2||10;
+  document.getElementById('bar-nphsd').style.width=Math.max(0,Math.min(100,nphsd/maxVal*100))+'%';
+  document.getElementById('bar-nphsr').style.width=Math.min(100,npshr/maxVal*100)+'%';
+  const margin=nphsd-npshr;
+  const st=document.getElementById('npsh-status');
+  if(margin>=1.0){st.style.background='var(--green-l)';st.style.color='var(--green)';st.textContent='✅ OPERACIÓN SEGURA — Margen: +'+margin.toFixed(2)+' m';}
+  else if(margin>=0){st.style.background='var(--amber-l)';st.style.color='#8a6000';st.textContent='⚠️ MARGEN INSUFICIENTE — Margen: +'+margin.toFixed(2)+' m (rec. ≥ 1.0 m)';}
+  else{st.style.background='var(--red-l)';st.style.color='var(--red)';st.textContent='❌ CAVITACIÓN PROBABLE — Déficit: '+margin.toFixed(2)+' m';}
+}
+
+/* ═══ Pump math ═════════════════════════════════════════ */
+function pumpHQ(Q,n=1450,D=200){
+  const sH=(n/1450)**2*(D/200)**2, sQ=(n/1450)*(D/200);
+  const H0=55*sH, Qmax=120*sQ;
+  return Math.max(0, H0-(H0/(Qmax**2))*Q**2);
+}
+function pumpEff(Q,n=1450,D=200){
+  const sQ=(n/1450)*(D/200), Qbep=70*sQ, sigma=Qbep*0.4;
+  return Math.max(0, 0.82*Math.exp(-0.5*((Q-Qbep)/sigma)**2));
+}
+function systemH(Q,K,Z){ return Z+K*(Q/3600)**2*1000; }
+function findQop(K,Z,n,D){
+  let lo=0,hi=150;
+  for(let i=0;i<80;i++){const m=(lo+hi)/2;pumpHQ(m,n,D)>systemH(m,K,Z)?lo=m:hi=m;}
+  return (lo+hi)/2;
+}
+
+/* ═══ Main chart update ════════════════════════════════ */
+function updateCharts() {
+  const K=+document.getElementById('sl-k').value;
+  const Z=+document.getElementById('sl-z').value;
+  const n=+document.getElementById('sl-rpm').value;
+  const D=+document.getElementById('sl-diam').value;
+  document.getElementById('val-k').textContent=K.toFixed(1);
+  document.getElementById('val-z').textContent=Z+' m';
+  document.getElementById('val-rpm').textContent=n+' rpm';
+  document.getElementById('val-diam').textContent=D+' mm';
+
+  const Qmax=(n/1450)*(D/200)*135;
+  const Qr=[], Hp=[], Hs=[], Eff=[], Pow=[];
+  for(let q=0;q<=Qmax;q+=Qmax/60){
+    Qr.push(+q.toFixed(2));
+    Hp.push(+pumpHQ(q,n,D).toFixed(2));
+    Hs.push(+systemH(q,K,Z).toFixed(2));
+    const e=pumpEff(q,n,D); Eff.push(+(e*100).toFixed(2));
+    const ph=1000*9.81*(q/3600)*pumpHQ(q,n,D)/1000;
+    Pow.push(e>0.01?+(ph/e).toFixed(2):0);
+  }
+  const Qop=findQop(K,Z,n,D);
+  const Hop=pumpHQ(Qop,n,D);
+  const Eop=pumpEff(Qop,n,D)*100;
+  const Poph=1000*9.81*(Qop/3600)*Hop/1000;
+  const Pop=Eop>0.1?Poph/(Eop/100):0;
+
+  document.getElementById('op-q').textContent=Qop.toFixed(1);
+  document.getElementById('op-h').textContent=Hop.toFixed(1);
+  document.getElementById('op-eff').textContent=Eop.toFixed(1);
+  document.getElementById('op-pow').textContent=Pop.toFixed(2);
+
+  // H-Q Chart
+  CE.draw('chart-hq',{
+    title:'Curva H-Q — Bomba vs Sistema',
+    xLabel:'Caudal Q [m³/h]', yLabel:'Altura H [m]',
+    height:350,
+    series:[
+      {x:Qr,y:Hp,name:'H-Q Bomba',color:'teal',lineWidth:3,fill:true},
+      {x:Qr,y:Hs,name:'Curva Sistema',color:'amber',lineWidth:2.5,dash:'dash'},
+      {x:[Qop],y:[Hop],name:'Punto operación',mode:'markers',color:'red',
+       markerColor:'red',markerSize:14,markerSymbol:'star'},
+    ]
+  });
+
+  // Efficiency Chart
+  CE.draw('chart-eff',{
+    title:'Eficiencia y Potencia vs Caudal',
+    xLabel:'Caudal Q [m³/h]', yLabel:'Eficiencia η [%]', y2Label:'Potencia [kW]',
+    height:350,
+    series:[
+      {x:Qr,y:Eff,name:'Eficiencia η [%]',color:'indigo',lineWidth:3,fill:true},
+      {x:Qr,y:Pow,name:'Potencia [kW]',color:'orange',lineWidth:2.5,dash:'dot',yAxis:'y2'},
+      {x:[Qop],y:[Eop],name:'η en pto. oper.',mode:'markers',color:'red',
+       markerColor:'red',markerSize:12,markerSymbol:'diamond'},
+    ]
+  });
+}
+
+/* ═══ Static charts ═════════════════════════════════════ */
+function drawNPSHChart(){
+  const Qr=[],ND=[],NR=[];
+  for(let q=0;q<=120;q+=5){
+    Qr.push(q);
+    NR.push(+(1.5+0.003*q*q/10).toFixed(2));
+    ND.push(+(8.5-0.05*q-0.0005*q*q).toFixed(2));
+  }
+  CE.draw('chart-npsh2',{
+    title:'NPSH Disponible vs Requerido',
+    xLabel:'Caudal Q [m³/h]', yLabel:'NPSH [m]',
+    height:290,
+    annotations:[{x:102,y:1.2,text:'Zona de cavitación',color:'#E53935',size:11,dx:0,dy:0}],
+    series:[
+      {x:Qr,y:ND,name:'NPSH Disponible',color:'teal',lineWidth:3,fill:true},
+      {x:Qr,y:NR,name:'NPSH Requerido',color:'amber',lineWidth:2.5,dash:'dash'},
+    ]
+  });
+}
+
+function drawCompareChart(){
+  const Qc=[],Hc=[],Qd=[0,10,20,30,40,50],Hd=[80,80,79,78,76,73];
+  for(let q=0;q<=110;q+=5){Qc.push(q);Hc.push(+(Math.max(0,55-0.004*q*q)).toFixed(2));}
+  CE.draw('chart-compare',{
+    title:'Comparación: Curvas H-Q por tipo de bomba',
+    xLabel:'Caudal Q [m³/h]', yLabel:'Altura H [m]',
+    height:370,
+    annotations:[
+      {x:70,y:27,text:'Centrífuga: H cae con Q',color:'#00897B',size:11,dx:0,dy:0},
+      {x:22,y:68,text:'Despl. Pos.: H casi constante',color:'#B45309',size:11,dx:0,dy:0},
+    ],
+    series:[
+      {x:Qc,y:Hc,name:'Centrífuga',color:'teal',lineWidth:3},
+      {x:Qd,y:Hd,name:'Desplazamiento Positivo',color:'amber',lineWidth:3,dash:'dot'},
+    ]
+  });
+}
+
+/* ═══ INIT ══════════════════════════════════════════════ */
+function initAll(){
+  updateNPSH();
+  updateCharts();
+  drawNPSHChart();
+  drawCompareChart();
+  // Redraw on resize
+  window.addEventListener('resize', ()=>{
+    updateCharts(); drawNPSHChart(); drawCompareChart();
+  });
+}
+document.addEventListener('DOMContentLoaded', initAll);
+</script>
+
+</body>
+</html>
